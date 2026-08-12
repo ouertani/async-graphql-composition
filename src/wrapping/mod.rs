@@ -1,4 +1,5 @@
 mod mutable;
+
 pub use mutable::MutableWrapping;
 
 const LIST_WRAPPER_LENGTH_MASK: u16 = 0b0111_1000_0000_0000;
@@ -28,10 +29,6 @@ const INNER_IS_REQUIRED_FLAG: u16 = 0b1000_0000_0000_0000;
 pub struct Wrapping(u16);
 
 impl Wrapping {
-    pub const fn new() -> Self {
-        Self(0)
-    }
-
     /// Is the innermost type required?
     ///
     /// Examples:
@@ -56,19 +53,6 @@ impl Wrapping {
                 ListWrapping::ListNonNull
             }
         })
-    }
-
-    /// From innermost to outermost.
-    pub fn iter(self) -> impl Iterator<Item = WrappingType> {
-        [self.inner_is_required().then_some(WrappingType::NonNull)]
-            .into_iter()
-            .chain(self.list_wrappings().flat_map(|lw| match lw {
-                ListWrapping::List => [Some(WrappingType::List), None],
-                ListWrapping::ListNonNull => {
-                    [Some(WrappingType::List), Some(WrappingType::NonNull)]
-                }
-            }))
-            .flatten()
     }
 
     const fn get_list_length(&self) -> u8 {
