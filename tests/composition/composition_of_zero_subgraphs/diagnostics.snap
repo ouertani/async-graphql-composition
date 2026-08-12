@@ -1,0 +1,6 @@
+---
+source: crates/graphql-composition/tests/composition_tests.rs
+expression: Diagnostics
+input_file: crates/graphql-composition/tests/composition/composition_of_zero_subgraphs/test.md
+---
+- ❌ No subgraphs to compose. You must pass at least one subgraph.

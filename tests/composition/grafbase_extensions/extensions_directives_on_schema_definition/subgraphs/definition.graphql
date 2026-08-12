@@ -1,0 +1,7 @@
+schema @link(url: "https://grafbase.com/extensions/rest") @rest__assured {
+  query: Query
+}
+
+type Query {
+  hello: String
+}

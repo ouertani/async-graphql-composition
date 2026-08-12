@@ -1,0 +1,16 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@external", "@requires", "@interfaceObject"])
+
+type Media @key(fields: "id") @interfaceObject {
+  id: ID!
+  title: String! @external
+  reviews: [Review!]! @requires(fields: "title")
+}
+
+type Review {
+  score: Int!
+}
+
+type Query {
+  topRatedMedia: [Media!]!
+}
