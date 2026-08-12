@@ -6,14 +6,17 @@ pub struct MutableWrapping {
 }
 
 impl MutableWrapping {
+    #[allow(dead_code)]
     pub fn is_nullable(&self) -> bool {
         self.inner.is_nullable()
     }
 
+    #[allow(dead_code)]
     pub fn is_required(&self) -> bool {
         self.inner.is_non_null()
     }
 
+    #[allow(dead_code)]
     pub fn is_list(&self) -> bool {
         self.inner.is_list()
     }
@@ -34,6 +37,7 @@ impl MutableWrapping {
         list_wrapping
     }
 
+    #[allow(dead_code)]
     pub fn push_outermost_list_wrapping(&mut self, list_wrapping: ListWrapping) {
         self.inner = match list_wrapping {
             ListWrapping::ListNonNull => self.inner.list_non_null(),

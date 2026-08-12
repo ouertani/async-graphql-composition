@@ -98,6 +98,7 @@ impl Wrapping {
     }
 
     /// Whether a type wrapped with Self could receive a type wrapping with other.
+    #[allow(dead_code)]
     pub fn is_equal_or_more_lenient_than(self, other: Wrapping) -> bool {
         if self.inner_is_required() && !other.inner_is_required() {
             return false;
@@ -120,6 +121,7 @@ impl Wrapping {
             .map(|_| wrapping.into())
     }
 
+    #[allow(dead_code)]
     pub fn without_non_null(mut self) -> Wrapping {
         if self.is_nullable() {
             self
@@ -135,6 +137,7 @@ impl Wrapping {
     }
 }
 
+#[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WrappingType {
     NonNull,
@@ -148,6 +151,7 @@ pub enum ListWrapping {
 }
 
 impl Wrapping {
+    #[allow(dead_code)]
     pub fn is_nullable(self) -> bool {
         !self.is_non_null()
     }
