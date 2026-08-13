@@ -70,7 +70,9 @@ pub(super) fn collect_composed_directives(
         for directive in site.iter_extra_directives(ctx.subgraphs) {
             let provenance = match directive.provenance {
                 subgraphs::DirectiveProvenance::ComposedDirective => {
-                    Some(ir::DirectiveProvenance::ComposeDirective { linked_schema_id: None })
+                    Some(ir::DirectiveProvenance::ComposeDirective {
+                        linked_schema_id: None,
+                    })
                 }
                 subgraphs::DirectiveProvenance::Linked {
                     linked_schema_id,
@@ -159,7 +161,10 @@ pub(super) fn collect_composed_directives(
     {
         let mut policies: Vec<Vec<federated::StringId>> = Vec::new();
 
-        for policies_arg in sites.clone().flat_map(|directives| directives.policies(ctx.subgraphs)) {
+        for policies_arg in sites
+            .clone()
+            .flat_map(|directives| directives.policies(ctx.subgraphs))
+        {
             policies.push(
                 policies_arg
                     .iter()

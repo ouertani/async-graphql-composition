@@ -51,30 +51,37 @@ fn merge_fields<'a>(
     if let "Subscription" = root {
         for definition in definitions {
             if definition.directives.shareable(ctx.subgraphs) {
-                ctx.diagnostics.push_composite_schemas_post_merge_validation_error(
-                    format!(
-                        "[{}] The Subscription type cannot be marked as @shareable.",
-                        ctx.subgraphs[ctx.subgraphs.at(definition.subgraph_id).name],
-                    ),
-                    CompositeSchemasPostMergeValidationErrorCode::InvalidFieldSharing,
-                );
+                ctx.diagnostics
+                    .push_composite_schemas_post_merge_validation_error(
+                        format!(
+                            "[{}] The Subscription type cannot be marked as @shareable.",
+                            ctx.subgraphs[ctx.subgraphs.at(definition.subgraph_id).name],
+                        ),
+                        CompositeSchemasPostMergeValidationErrorCode::InvalidFieldSharing,
+                    );
             }
         }
 
         fields::for_each_field_group(ctx.subgraphs, definitions, |fields| {
-            for shareable_field in fields.iter().filter(|field| field.directives.shareable(ctx.subgraphs)) {
-                ctx.diagnostics.push_composite_schemas_post_merge_validation_error(
-                    format!(
-                        "[{}] Subscription root fields cannot be marked as @shareable: {}.{}.",
-                        {
-                            let def = ctx.subgraphs.at(shareable_field.parent_definition_id);
-                            ctx.subgraphs[ctx.subgraphs.at(def.subgraph_id).name].as_ref()
-                        },
-                        ctx.subgraphs[ctx.subgraphs.at(shareable_field.parent_definition_id).name].as_ref(),
-                        ctx.subgraphs[shareable_field.name].as_ref()
-                    ),
-                    CompositeSchemasPostMergeValidationErrorCode::InvalidFieldSharing,
-                );
+            for shareable_field in fields
+                .iter()
+                .filter(|field| field.directives.shareable(ctx.subgraphs))
+            {
+                ctx.diagnostics
+                    .push_composite_schemas_post_merge_validation_error(
+                        format!(
+                            "[{}] Subscription root fields cannot be marked as @shareable: {}.{}.",
+                            {
+                                let def = ctx.subgraphs.at(shareable_field.parent_definition_id);
+                                ctx.subgraphs[ctx.subgraphs.at(def.subgraph_id).name].as_ref()
+                            },
+                            ctx.subgraphs
+                                [ctx.subgraphs.at(shareable_field.parent_definition_id).name]
+                                .as_ref(),
+                            ctx.subgraphs[shareable_field.name].as_ref()
+                        ),
+                        CompositeSchemasPostMergeValidationErrorCode::InvalidFieldSharing,
+                    );
             }
         });
     }

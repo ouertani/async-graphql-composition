@@ -108,7 +108,10 @@ pub(crate) fn merge_entity_interface_definitions<'a>(
     ctx.insert_interface_resolvable_key(interface_id, expected_key, false);
 
     // Each object in other subgraphs has to have @interfaceObject and the same key as the entity interface.
-    for definition in definitions.iter().filter(|def| def.kind == DefinitionKind::Object) {
+    for definition in definitions
+        .iter()
+        .filter(|def| def.kind == DefinitionKind::Object)
+    {
         if !definition.directives.interface_object(ctx.subgraphs) {
             let definition_name = ctx.subgraphs[definition.name].as_ref();
             ctx.diagnostics.push_fatal(format!(
@@ -136,7 +139,11 @@ pub(crate) fn merge_entity_interface_definitions<'a>(
             }
         }
 
-        for entity_key in definition.id.keys(ctx.subgraphs).filter(|key| key.is_resolvable()) {
+        for entity_key in definition
+            .id
+            .keys(ctx.subgraphs)
+            .filter(|key| key.is_resolvable())
+        {
             ctx.insert_interface_resolvable_key(interface_id, entity_key, true);
         }
     }

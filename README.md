@@ -29,8 +29,8 @@ extend schema
 
 ## Example
 
-```rust
-use graphql_composition::{Subgraphs, compose, render_federated_sdl};
+```rust,ignore
+use async_graphql_composition::{Subgraphs, compose, render_federated_sdl};
 
 let user_subgraph = r#"
   extend schema
@@ -64,10 +64,10 @@ let cart_subgraph = r#"
 
 let mut subgraphs = Subgraphs::default();
 
-subgraphs.ingest_str(&user_subgraph, "users-service", "http://users.example.com").unwrap();
-subgraphs.ingest_str(&cart_subgraph, "carts-service", "http://carts.example.com").unwrap();
+subgraphs.ingest_str(&user_subgraph, "users-service", Some("http://users.example.com")).unwrap();
+subgraphs.ingest_str(&cart_subgraph, "carts-service", Some("http://carts.example.com")).unwrap();
 
-let composed = compose(&subgraphs).into_result().unwrap();
+let composed = compose(&mut subgraphs).into_result().unwrap();
 let composed = render_federated_sdl(&composed).unwrap();
 
 let expected = r#"

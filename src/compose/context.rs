@@ -15,7 +15,10 @@ pub(crate) struct Context<'a> {
 }
 
 impl<'a> Context<'a> {
-    pub(crate) fn new(subgraphs: &'a subgraphs::Subgraphs, diagnostics: &'a mut Diagnostics) -> Self {
+    pub(crate) fn new(
+        subgraphs: &'a subgraphs::Subgraphs,
+        diagnostics: &'a mut Diagnostics,
+    ) -> Self {
         subgraphs.emit_ingestion_diagnostics(diagnostics);
 
         // We want link_url here because that's the one that appears in the schema SDL.
@@ -39,7 +42,8 @@ impl<'a> Context<'a> {
             ir: CompositionIr::default(),
         };
 
-        context.ir.used_extensions = fixedbitset::FixedBitSet::with_capacity(subgraphs.iter_extensions().len());
+        context.ir.used_extensions =
+            fixedbitset::FixedBitSet::with_capacity(subgraphs.iter_extensions().len());
         context.ir.linked_schema_to_extension = linked_schema_to_extension;
 
         for builtin_scalar in subgraphs.iter_builtin_scalars() {
@@ -70,7 +74,11 @@ impl<'a> Context<'a> {
             directives: Vec::new(),
         };
 
-        let id = federated::EnumDefinitionId::from(self.ir.enum_definitions.push_return_idx((r#enum, directives)));
+        let id = federated::EnumDefinitionId::from(
+            self.ir
+                .enum_definitions
+                .push_return_idx((r#enum, directives)),
+        );
         self.ir
             .definitions_by_name
             .insert(name, federated::Definition::Enum(id));
@@ -136,7 +144,9 @@ impl<'a> Context<'a> {
         &mut self,
         definition: ir::InputValueDefinitionIr,
     ) -> federated::InputValueDefinitionId {
-        federated::InputValueDefinitionId::from(self.ir.input_value_definitions.push_return_idx(definition))
+        federated::InputValueDefinitionId::from(
+            self.ir.input_value_definitions.push_return_idx(definition),
+        )
     }
 
     pub(crate) fn insert_interface(
@@ -156,7 +166,9 @@ impl<'a> Context<'a> {
             fields: federated::NO_FIELDS,
             implements_interfaces: Vec::new(),
         };
-        let id = federated::InterfaceId::from(self.ir.interfaces.push_return_idx((interface, directives)));
+        let id = federated::InterfaceId::from(
+            self.ir.interfaces.push_return_idx((interface, directives)),
+        );
         self.ir
             .definitions_by_name
             .insert(name, federated::Definition::Interface(id));
@@ -172,7 +184,9 @@ impl<'a> Context<'a> {
         self.ir.interfaces[usize::from(id)]
             .1
             .push(ir::Directive::JoinType(ir::JoinTypeDirective {
-                subgraph_id: federated::SubgraphId::from(self.subgraphs.at(key.definition_id).subgraph_id.idx()),
+                subgraph_id: federated::SubgraphId::from(
+                    self.subgraphs.at(key.definition_id).subgraph_id.idx(),
+                ),
                 key: Some(key.id),
                 is_interface_object,
             }))
@@ -219,7 +233,10 @@ impl<'a> Context<'a> {
             directives: Vec::new(),
         };
 
-        let id = self.ir.scalar_definitions.push_return_idx((scalar, directives));
+        let id = self
+            .ir
+            .scalar_definitions
+            .push_return_idx((scalar, directives));
         self.ir
             .definitions_by_name
             .insert(name, federated::Definition::Scalar(id.into()));
@@ -250,7 +267,11 @@ impl<'a> Context<'a> {
         id
     }
 
-    pub(crate) fn insert_union_member(&mut self, union_name: federated::StringId, member_name: federated::StringId) {
+    pub(crate) fn insert_union_member(
+        &mut self,
+        union_name: federated::StringId,
+        member_name: federated::StringId,
+    ) {
         self.ir.union_members.insert((union_name, member_name));
     }
 

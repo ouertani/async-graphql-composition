@@ -18,7 +18,9 @@ pub(super) fn compose_directive_definitions(ctx: &mut Context<'_>) {
     definitions.sort_unstable_by_key(|definition| definition.name);
 
     let mut chunk = Vec::new();
-    'directives: for (name, definitions) in definitions.into_iter().chunk_by(|def| def.name).into_iter() {
+    'directives: for (name, definitions) in
+        definitions.into_iter().chunk_by(|def| def.name).into_iter()
+    {
         chunk.clear();
         chunk.extend(definitions);
 
@@ -50,19 +52,24 @@ pub(super) fn compose_directive_definitions(ctx: &mut Context<'_>) {
             }
         }
 
-        let locations = chunk.iter().fold(DirectiveLocations::empty(), |location, dir| {
-            location.union(dir.locations)
-        });
+        let locations = chunk
+            .iter()
+            .fold(DirectiveLocations::empty(), |location, dir| {
+                location.union(dir.locations)
+            });
 
         // == Arguments ==
         let repeatable = first_definition.repeatable;
-        let mut arguments = Vec::<ir::InputValueDefinitionIr>::with_capacity(first_definition.arguments.len());
+        let mut arguments =
+            Vec::<ir::InputValueDefinitionIr>::with_capacity(first_definition.arguments.len());
         for (ix, definition) in chunk.iter().copied().enumerate() {
             for argument in &definition.arguments {
                 if arguments
                     .iter()
                     .find(|arg| ctx[arg.name] == ctx[argument.name])
-                    .map(|arg| arg.r#type != argument.r#type || arg.default != argument.default_value)
+                    .map(|arg| {
+                        arg.r#type != argument.r#type || arg.default != argument.default_value
+                    })
                     .unwrap_or(argument.r#type.wrapping.is_non_null() && ix != 0)
                 {
                     let mut diagnostic = format!(

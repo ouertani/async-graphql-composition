@@ -10,7 +10,8 @@ pub(super) fn merge_enum_definitions<'a>(
 ) {
     let enum_name = first.name;
     let enum_name_str = ctx.subgraphs[enum_name].as_ref();
-    let mut directives = collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
+    let mut directives =
+        collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
     directives.extend(create_join_type_from_definitions(definitions));
     let description = definitions
         .iter()
@@ -80,7 +81,11 @@ fn merge_intersection<'a>(
     enum_id: federated::EnumDefinitionId,
     ctx: &mut Context<'a>,
 ) {
-    let mut intersection: Vec<StringId> = first.id.enum_values(ctx.subgraphs).map(|value| value.name).collect();
+    let mut intersection: Vec<StringId> = first
+        .id
+        .enum_values(ctx.subgraphs)
+        .map(|value| value.name)
+        .collect();
     let mut scratch = HashSet::new();
 
     for definition in definitions {
@@ -113,11 +118,20 @@ fn merge_intersection<'a>(
             }));
         }
 
-        ctx.insert_enum_value(&ctx.subgraphs[value], description, composed_directives, enum_id);
+        ctx.insert_enum_value(
+            &ctx.subgraphs[value],
+            description,
+            composed_directives,
+            enum_id,
+        );
     }
 }
 
-fn merge_union<'a>(definitions: &[DefinitionView<'_>], enum_id: federated::EnumDefinitionId, ctx: &mut Context<'a>) {
+fn merge_union<'a>(
+    definitions: &[DefinitionView<'_>],
+    enum_id: federated::EnumDefinitionId,
+    ctx: &mut Context<'a>,
+) {
     let mut all_values: Vec<_> = definitions
         .iter()
         .flat_map(|def| def.id.enum_values(ctx.subgraphs))
@@ -140,7 +154,12 @@ fn merge_union<'a>(definitions: &[DefinitionView<'_>], enum_id: federated::EnumD
             }));
         }
 
-        ctx.insert_enum_value(&ctx.subgraphs[name], description, composed_directives, enum_id);
+        ctx.insert_enum_value(
+            &ctx.subgraphs[name],
+            description,
+            composed_directives,
+            enum_id,
+        );
     }
 }
 
@@ -150,7 +169,11 @@ fn merge_exactly_matching<'a>(
     enum_id: federated::EnumDefinitionId,
     ctx: &mut Context<'a>,
 ) {
-    let expected: Vec<_> = first.id.enum_values(ctx.subgraphs).map(|v| v.name).collect();
+    let expected: Vec<_> = first
+        .id
+        .enum_values(ctx.subgraphs)
+        .map(|v| v.name)
+        .collect();
 
     for definition in definitions {
         if !expected
@@ -186,6 +209,11 @@ fn merge_exactly_matching<'a>(
             }))
         }
 
-        ctx.insert_enum_value(&ctx.subgraphs[value], description, composed_directives, enum_id);
+        ctx.insert_enum_value(
+            &ctx.subgraphs[value],
+            description,
+            composed_directives,
+            enum_id,
+        );
     }
 }

@@ -121,19 +121,22 @@ pub(super) fn compose_argument_types<'a>(
 ) -> Option<subgraphs::FieldType> {
     let first = arguments.next()?;
 
-    match arguments
-        .map(|a| (a, a.r#type))
-        .try_fold((first, first.r#type), |(a_arg, a_type), (b_arg, b_type)| {
+    match arguments.map(|a| (a, a.r#type)).try_fold(
+        (first, first.r#type),
+        |(a_arg, a_type), (b_arg, b_type)| {
             a_type
                 .compose_for_input(&b_type)
                 .map(|ty| (a_arg, ty))
                 .ok_or((a_arg, b_arg))
-        }) {
+        },
+    ) {
         Ok((_, ty)) => Some(ty),
         Err((a_arg, b_arg)) => {
             let [a_definition, b_definition] =
-                [a_arg.parent_definition_id, b_arg.parent_definition_id].map(|id| ctx.subgraphs.at(id));
-            let [a_subgraph, b_subgraph] = [a_definition, b_definition].map(|def| ctx.subgraphs.at(def.subgraph_id));
+                [a_arg.parent_definition_id, b_arg.parent_definition_id]
+                    .map(|id| ctx.subgraphs.at(id));
+            let [a_subgraph, b_subgraph] =
+                [a_definition, b_definition].map(|def| ctx.subgraphs.at(def.subgraph_id));
 
             ctx.diagnostics.push_fatal(format!(
                 "The {}.{}({}:) argument has conflicting types in different subgraphs: {} in {} but {} in {}",

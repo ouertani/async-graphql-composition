@@ -5,7 +5,8 @@ pub(super) fn merge_interface_definitions<'a>(
     first: &DefinitionView<'a>,
     definitions: &[DefinitionView<'a>],
 ) {
-    let mut directives = collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
+    let mut directives =
+        collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
     directives.extend(create_join_type_from_definitions(definitions));
     let interface_description = definitions
         .iter()
@@ -15,7 +16,10 @@ pub(super) fn merge_interface_definitions<'a>(
     ctx.insert_interface(interface_name, interface_description, directives);
 
     fields::for_each_field_group(ctx.subgraphs, definitions, |fields| {
-        if fields.iter().any(|field| field.directives.shareable(ctx.subgraphs)) {
+        if fields
+            .iter()
+            .any(|field| field.directives.shareable(ctx.subgraphs))
+        {
             ctx.diagnostics.push_fatal(format!(
                 "The field {}.{} is marked as shareable but this is not allowed on interfaces.",
                 ctx.subgraphs[first.name].as_ref(),
@@ -25,7 +29,10 @@ pub(super) fn merge_interface_definitions<'a>(
     });
 
     let fields = object::compose_fields(ctx, definitions, interface_name);
-    let field_names = fields.iter().map(|field| field.field_name).collect::<Vec<_>>();
+    let field_names = fields
+        .iter()
+        .map(|field| field.field_name)
+        .collect::<Vec<_>>();
     for field in fields {
         ctx.insert_field(field);
     }
@@ -33,8 +40,15 @@ pub(super) fn merge_interface_definitions<'a>(
     check_implementers(first.name, &field_names, ctx);
 }
 
-fn check_implementers(interface_name: StringId, field_names: &[subgraphs::StringId], ctx: &mut Context<'_>) {
-    for implementer_name in ctx.subgraphs.iter_implementers_for_interface(interface_name) {
+fn check_implementers(
+    interface_name: StringId,
+    field_names: &[subgraphs::StringId],
+    ctx: &mut Context<'_>,
+) {
+    for implementer_name in ctx
+        .subgraphs
+        .iter_implementers_for_interface(interface_name)
+    {
         for field_name in field_names {
             if !ctx
                 .subgraphs
@@ -43,7 +57,9 @@ fn check_implementers(interface_name: StringId, field_names: &[subgraphs::String
             {
                 ctx.diagnostics.push_fatal(format!(
                     "The `{}.{}` field is not implemented by `{}`, but it should be.",
-                    ctx.subgraphs[interface_name], ctx.subgraphs[*field_name], ctx.subgraphs[implementer_name],
+                    ctx.subgraphs[interface_name],
+                    ctx.subgraphs[*field_name],
+                    ctx.subgraphs[implementer_name],
                 ));
             }
         }

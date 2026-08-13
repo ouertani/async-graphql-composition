@@ -62,13 +62,20 @@ pub(super) fn merge_input_object_definitions(
             .find_map(|field| field.description)
             .map(|description| ctx.insert_string(description));
 
-        let Some(composed_field_type) = fields::compose_input_field_types(ctx, fields.iter().copied()) else {
+        let Some(composed_field_type) =
+            fields::compose_input_field_types(ctx, fields.iter().copied())
+        else {
             continue;
         };
 
         directives.extend(fields.iter().map(|field| {
             ir::Directive::JoinInputField(ir::JoinInputFieldDirective {
-                subgraph_id: ctx.subgraphs.at(field.parent_definition_id).subgraph_id.idx().into(),
+                subgraph_id: ctx
+                    .subgraphs
+                    .at(field.parent_definition_id)
+                    .subgraph_id
+                    .idx()
+                    .into(),
                 r#type: if field.r#type != composed_field_type {
                     Some(field.r#type)
                 } else {
@@ -98,7 +105,8 @@ pub(super) fn merge_input_object_definitions(
         }
     }
 
-    let mut directives = collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
+    let mut directives =
+        collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
     directives.extend(create_join_type_from_definitions(definitions));
     let fields = fields_range.unwrap_or(federated::NO_INPUT_VALUE_DEFINITION);
     ctx.insert_input_object(input_object_name, description, directives, fields);

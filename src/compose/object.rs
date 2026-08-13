@@ -56,7 +56,11 @@ pub(super) fn merge_field_arguments<'a>(
             continue;
         };
 
-        let argument_is_inaccessible = || arguments.iter().any(|arg| arg.directives.inaccessible(ctx.subgraphs));
+        let argument_is_inaccessible = || {
+            arguments
+                .iter()
+                .any(|arg| arg.directives.inaccessible(ctx.subgraphs))
+        };
         let argument_type_is_inaccessible = arguments.iter().any(|arg| {
             let parent_definition = arg.parent_definition_id;
             let subgraph_id = ctx.subgraphs.at(parent_definition).subgraph_id;
@@ -127,7 +131,10 @@ fn compose_field_argument_defaults<'a>(
             Some((_, other_argument)) => {
                 let definition = ctx.subgraphs.at(argument.parent_definition_id);
 
-                let first_subgraph_id = ctx.subgraphs.at(other_argument.parent_definition_id).subgraph_id;
+                let first_subgraph_id = ctx
+                    .subgraphs
+                    .at(other_argument.parent_definition_id)
+                    .subgraph_id;
                 let first_subgraph = ctx.subgraphs.at(first_subgraph_id);
                 let second_subgraph = ctx.subgraphs.at(definition.subgraph_id);
 
@@ -160,7 +167,11 @@ fn required_argument_not_in_intersection_error(
 
     let subgraphs_where_missing = fields
         .iter()
-        .filter(|field| field.argument_by_name(ctx.subgraphs, argument_name).is_none())
+        .filter(|field| {
+            field
+                .argument_by_name(ctx.subgraphs, argument_name)
+                .is_none()
+        })
         .map(|field| {
             let def = ctx.subgraphs.at(field.parent_definition_id);
             let subgraph = ctx.subgraphs.at(def.subgraph_id);
@@ -212,7 +223,12 @@ pub(super) fn compose_field<'a>(
                     field.r#type.definition_name_id,
                     ctx.subgraphs.at(field.parent_definition_id).subgraph_id,
                 )
-                .filter(|parent| ctx.subgraphs.at(*parent).directives.inaccessible(ctx.subgraphs))
+                .filter(|parent| {
+                    ctx.subgraphs
+                        .at(*parent)
+                        .directives
+                        .inaccessible(ctx.subgraphs)
+                })
                 .is_some()
     }) {
         let name = format!(
@@ -243,7 +259,9 @@ pub(super) fn compose_field<'a>(
     let mut directives = collect_composed_directives(fields.iter().map(|f| f.directives), ctx);
     ingest_join_field_directives(ctx, field_type, fields, &mut directives);
 
-    let description = fields.iter().find_map(|f| f.description.map(|d| ctx.insert_string(d)));
+    let description = fields
+        .iter()
+        .find_map(|f| f.description.map(|d| ctx.insert_string(d)));
 
     Some(ir::FieldIr {
         parent_definition_name,
@@ -267,7 +285,8 @@ fn ingest_join_field_directives(
         let directives = field.directives;
         let field_name = field.name;
         let parent_definition = ctx.subgraphs.at(field.parent_definition_id);
-        let is_external = directives.external(ctx.subgraphs) || parent_definition.directives.external(ctx.subgraphs);
+        let is_external = directives.external(ctx.subgraphs)
+            || parent_definition.directives.external(ctx.subgraphs);
 
         let mut directive = ir::JoinFieldDirective {
             source_field: field.id,
@@ -282,14 +301,18 @@ fn ingest_join_field_directives(
         };
 
         if let Some(r#override) = field.directives.r#override(ctx.subgraphs) {
-            directive.override_label = r#override.label.and_then(|label| ctx.subgraphs[label].parse().ok());
+            directive.override_label = r#override
+                .label
+                .and_then(|label| ctx.subgraphs[label].parse().ok());
             directive.r#override = Some(
                 ctx.subgraphs
                     .iter_subgraphs()
                     .position(|subgraph| subgraph.name == r#override.from)
                     .map(federated::SubgraphId::from)
                     .map(federated::OverrideSource::Subgraph)
-                    .unwrap_or_else(|| federated::OverrideSource::Missing(ctx.insert_string(r#override.from))),
+                    .unwrap_or_else(|| {
+                        federated::OverrideSource::Missing(ctx.insert_string(r#override.from))
+                    }),
             );
         }
 
@@ -317,7 +340,10 @@ fn ingest_join_field_directives(
     }
 }
 
-pub(crate) fn validate_shareable_object_fields_match(definitions: &[DefinitionView<'_>], ctx: &mut ComposeContext<'_>) {
+pub(crate) fn validate_shareable_object_fields_match(
+    definitions: &[DefinitionView<'_>],
+    ctx: &mut ComposeContext<'_>,
+) {
     let all_fields: BTreeSet<StringId> = definitions
         .iter()
         .flat_map(|def| def.id.fields(ctx.subgraphs))

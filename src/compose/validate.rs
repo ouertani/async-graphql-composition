@@ -1,7 +1,10 @@
 use super::*;
 use crate::{diagnostics::CompositeSchemasPreMergeValidationErrorCode, subgraphs::StringId};
 
-pub(super) fn override_source_has_override(fields: &[subgraphs::FieldView<'_>], ctx: &mut Context<'_>) {
+pub(super) fn override_source_has_override(
+    fields: &[subgraphs::FieldView<'_>],
+    ctx: &mut Context<'_>,
+) {
     use std::collections::BTreeMap;
 
     // Early exit if we don't have at least 2 overrides
@@ -47,7 +50,11 @@ pub(super) fn override_source_has_override(fields: &[subgraphs::FieldView<'_>], 
     for (source, entry) in overrides_by_source {
         if let OverrideEntry::Multiple(overriding_fields) = entry {
             let field_name = ctx.subgraphs[overriding_fields[0].name].as_ref();
-            let type_name = ctx.subgraphs[ctx.subgraphs.at(overriding_fields[0].parent_definition_id).name].as_ref();
+            let type_name = ctx.subgraphs[ctx
+                .subgraphs
+                .at(overriding_fields[0].parent_definition_id)
+                .name]
+                .as_ref();
             let source_subgraph = ctx.subgraphs[source].as_ref();
 
             let source_has_override = fields
@@ -79,10 +86,11 @@ pub(super) fn override_source_has_override(fields: &[subgraphs::FieldView<'_>], 
                 )
             };
 
-            ctx.diagnostics.push_composite_schemas_pre_merge_validation_error(
-                message,
-                CompositeSchemasPreMergeValidationErrorCode::OverrideSourceHasOverride,
-            );
+            ctx.diagnostics
+                .push_composite_schemas_pre_merge_validation_error(
+                    message,
+                    CompositeSchemasPreMergeValidationErrorCode::OverrideSourceHasOverride,
+                );
         }
     }
 }

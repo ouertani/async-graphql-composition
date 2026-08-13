@@ -10,8 +10,8 @@ keywords = ["graphql", "federation"]
 
 [dependencies]
 bitflags = "2"
-cynic-parser = { version ="0.11.2", features = ["report"] }
-cynic-parser-deser = { version= "0.11.2" }
+async-graphql-parser = "7.2.1"
+async-graphql-value = "7.2.1"
 fixedbitset = "0.5"
 indexmap ="2.11.1" 
 itertools = "0.14.0"
