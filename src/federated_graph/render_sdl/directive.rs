@@ -1,8 +1,8 @@
 use std::fmt;
 
 use crate::federated_graph::{
-    Directive, EXTENSION_DIRECTIVE_DIRECTIVE, FederatedGraph, OverrideLabel, OverrideSource, StringId, Value,
-    directives::*, render_sdl::display_utils::render_field_type,
+    Directive, EXTENSION_DIRECTIVE_DIRECTIVE, FederatedGraph, OverrideLabel, OverrideSource,
+    StringId, Value, directives::*, render_sdl::display_utils::render_field_type,
 };
 
 use super::{
@@ -26,23 +26,32 @@ pub(crate) fn write_directive<'a, 'b: 'a>(
             DirectiveWriter::new("oneOf", f, graph)?;
         }
         Directive::CompositeLookup { graph: subgraph_id } => {
-            DirectiveWriter::new("composite__lookup", f, graph)?
-                .arg("graph", Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value))?;
+            DirectiveWriter::new("composite__lookup", f, graph)?.arg(
+                "graph",
+                Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value),
+            )?;
         }
         Directive::CompositeDerive { graph: subgraph_id } => {
-            DirectiveWriter::new("composite__derive", f, graph)?
-                .arg("graph", Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value))?;
+            DirectiveWriter::new("composite__derive", f, graph)?.arg(
+                "graph",
+                Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value),
+            )?;
         }
         Directive::CompositeInternal { graph: subgraph_id } => {
-            DirectiveWriter::new("composite__internal", f, graph)?
-                .arg("graph", Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value))?;
+            DirectiveWriter::new("composite__internal", f, graph)?.arg(
+                "graph",
+                Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value),
+            )?;
         }
         Directive::CompositeRequire {
             graph: subgraph_id,
             field,
         } => {
             DirectiveWriter::new("composite__require", f, graph)?
-                .arg("graph", Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value))?
+                .arg(
+                    "graph",
+                    Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value),
+                )?
                 .arg("field", Value::String(*field))?;
         }
         Directive::CompositeIs {
@@ -50,7 +59,10 @@ pub(crate) fn write_directive<'a, 'b: 'a>(
             field,
         } => {
             DirectiveWriter::new("composite__is", f, graph)?
-                .arg("graph", Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value))?
+                .arg(
+                    "graph",
+                    Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value),
+                )?
                 .arg("field", Value::String(*field))?;
         }
         Directive::Deprecated { reason } => {
@@ -84,7 +96,8 @@ pub(crate) fn write_directive<'a, 'b: 'a>(
             DirectiveWriter::new("cost", f, graph)?.arg("weight", Value::Int(*weight as i64))?;
         }
         Directive::JoinGraph(JoinGraphDirective { name, url }) => {
-            let directive = DirectiveWriter::new("join__graph", f, graph)?.arg("name", Value::String(*name))?;
+            let directive =
+                DirectiveWriter::new("join__graph", f, graph)?.arg("name", Value::String(*name))?;
 
             if let Some(url) = url {
                 directive.arg("url", Value::String(*url))?;
@@ -101,8 +114,10 @@ pub(crate) fn write_directive<'a, 'b: 'a>(
             render_extension_directive(f, directive, graph)?;
         }
         Directive::JoinEnumValue(JoinEnumValueDirective { graph: subgraph_id }) => {
-            DirectiveWriter::new("join__enumValue", f, graph)?
-                .arg("graph", Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value))?;
+            DirectiveWriter::new("join__enumValue", f, graph)?.arg(
+                "graph",
+                Value::EnumValue(graph.at(*subgraph_id).join_graph_enum_value),
+            )?;
         }
         Directive::JoinField(directive) => {
             render_join_field_directive(f, directive, graph)?;
@@ -155,7 +170,10 @@ fn render_join_union_member_directive(
             "graph",
             Value::EnumValue(graph.at(directive.subgraph_id).join_graph_enum_value),
         )?
-        .arg("member", Value::String(graph.view(directive.object_id).name))?;
+        .arg(
+            "member",
+            Value::String(graph.view(directive.object_id).name),
+        )?;
 
     Ok(())
 }
@@ -167,14 +185,25 @@ fn render_join_field_directive(
 ) -> fmt::Result {
     let mut writer = DirectiveWriter::new("join__field", f, graph)?;
     if let Some(subgraph_id) = directive.subgraph_id {
-        writer = writer.arg("graph", Value::EnumValue(graph.at(subgraph_id).join_graph_enum_value))?;
+        writer = writer.arg(
+            "graph",
+            Value::EnumValue(graph.at(subgraph_id).join_graph_enum_value),
+        )?;
     }
 
-    if let Some(requires) = directive.requires.as_ref().filter(|requires| !requires.is_empty()) {
+    if let Some(requires) = directive
+        .requires
+        .as_ref()
+        .filter(|requires| !requires.is_empty())
+    {
         writer = writer.arg("requires", SelectionSetDisplay(requires, graph))?;
     }
 
-    if let Some(provides) = directive.provides.as_ref().filter(|provides| !provides.is_empty()) {
+    if let Some(provides) = directive
+        .provides
+        .as_ref()
+        .filter(|provides| !provides.is_empty())
+    {
         writer = writer.arg("provides", SelectionSetDisplay(provides, graph))?;
     }
 
@@ -188,7 +217,9 @@ fn render_join_field_directive(
 
     if let Some(r#override) = &directive.r#override {
         let name = match r#override {
-            OverrideSource::Subgraph(subgraph_id) => &graph.at(*subgraph_id).then(|subgraph| subgraph.name),
+            OverrideSource::Subgraph(subgraph_id) => {
+                &graph.at(*subgraph_id).then(|subgraph| subgraph.name)
+            }
             OverrideSource::Missing(string) => &graph[*string],
         };
         writer = writer.arg("override", name.as_str())?;
@@ -239,7 +270,10 @@ fn render_join_implements_directive(
             "graph",
             Value::EnumValue(graph.at(directive.subgraph_id).join_graph_enum_value),
         )?
-        .arg("interface", Value::String(graph.view(directive.interface_id).name))?;
+        .arg(
+            "interface",
+            Value::String(graph.view(directive.interface_id).name),
+        )?;
 
     Ok(())
 }
@@ -251,7 +285,8 @@ pub(crate) fn render_extension_link_directive(
     graph: &FederatedGraph,
 ) -> fmt::Result {
     f.write_str(" ")?;
-    let directive = DirectiveWriter::new("extension__link", f, graph)?.arg("url", Value::String(url))?;
+    let directive =
+        DirectiveWriter::new("extension__link", f, graph)?.arg("url", Value::String(url))?;
 
     if !schema_directives.is_empty() {
         let directives = schema_directives
@@ -272,7 +307,10 @@ pub(crate) fn render_extension_link_directive(
                     fields.push(("name", Value::String(*name).into()));
 
                     if let Some(arguments) = arguments {
-                        fields.push(("arguments", AnyValue::DirectiveArguments(arguments.as_slice())));
+                        fields.push((
+                            "arguments",
+                            AnyValue::DirectiveArguments(arguments.as_slice()),
+                        ));
                     }
 
                     AnyValue::Object(fields)

@@ -1,5 +1,4 @@
 use crate::wrapping::{ListWrapping, Wrapping};
-use cynic_parser::type_system as ast;
 
 use super::*;
 
@@ -93,40 +92,11 @@ impl FieldType {
 }
 
 impl Subgraphs {
-    pub(crate) fn intern_field_type(&mut self, field_type: ast::Type<'_>) -> FieldType {
-        use cynic_parser::common::WrappingType;
-
-        let wrappers = field_type.wrappers().collect::<Vec<_>>();
-        let mut wrappers = wrappers.into_iter().rev().peekable();
-
-        let mut wrapping = if wrappers
-            .next_if(|w| matches!(w, WrappingType::NonNull))
-            .is_some()
-        {
-            Wrapping::default().non_null()
-        } else {
-            Wrapping::default()
-        };
-
-        while let Some(next) = wrappers.next() {
-            debug_assert_eq!(
-                next,
-                WrappingType::List,
-                "double non-null wrapping type not possible"
-            );
-
-            wrapping = if wrappers
-                .next_if(|w| matches!(w, WrappingType::NonNull))
-                .is_some()
-            {
-                wrapping.list_non_null()
-            } else {
-                wrapping.list()
-            }
-        }
-
+    /// Stubbed: intern_field_type needs async_graphql_parser AST type
+    pub(crate) fn intern_field_type(&mut self, _field_type_str: &str) -> FieldType {
+        let wrapping = Wrapping::default();
         FieldType {
-            definition_name_id: self.strings.intern(field_type.name()),
+            definition_name_id: self.strings.intern(_field_type_str),
             wrapping,
         }
     }

@@ -19,7 +19,10 @@ pub struct EnumDefinitionRecord {
 }
 
 impl FederatedGraph {
-    pub fn push_enum_definition(&mut self, enum_definition: EnumDefinitionRecord) -> EnumDefinitionId {
+    pub fn push_enum_definition(
+        &mut self,
+        enum_definition: EnumDefinitionRecord,
+    ) -> EnumDefinitionId {
         let id = self.enum_definitions.len().into();
         self.enum_definitions.push(enum_definition);
         id

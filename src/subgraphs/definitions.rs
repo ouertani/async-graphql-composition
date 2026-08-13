@@ -42,11 +42,19 @@ pub(crate) enum DefinitionKind {
 }
 
 impl Subgraphs {
-    pub(crate) fn definition_by_name_id(&self, name: StringId, subgraph_id: SubgraphId) -> Option<DefinitionId> {
+    pub(crate) fn definition_by_name_id(
+        &self,
+        name: StringId,
+        subgraph_id: SubgraphId,
+    ) -> Option<DefinitionId> {
         self.definition_names.get(&(name, subgraph_id)).copied()
     }
 
-    pub(crate) fn definition_by_name(&mut self, name: &str, subgraph_id: SubgraphId) -> Option<DefinitionId> {
+    pub(crate) fn definition_by_name(
+        &mut self,
+        name: &str,
+        subgraph_id: SubgraphId,
+    ) -> Option<DefinitionId> {
         let interned_name = self.strings.intern(name);
         self.definition_by_name_id(interned_name, subgraph_id)
     }
@@ -115,7 +123,11 @@ impl Subgraphs {
         id
     }
 
-    pub(crate) fn push_interface_impl(&mut self, implementer: DefinitionId, implemented_interface: DefinitionId) {
+    pub(crate) fn push_interface_impl(
+        &mut self,
+        implementer: DefinitionId,
+        implemented_interface: DefinitionId,
+    ) {
         let implementer_name = self.at(implementer).name;
         let implementee_name = self.at(implemented_interface).name;
 
@@ -141,16 +153,21 @@ impl Subgraphs {
 }
 
 impl SubgraphId {
-    pub(crate) fn definitions(self, subgraphs: &Subgraphs) -> impl Iterator<Item = DefinitionView<'_>> {
+    pub(crate) fn definitions(
+        self,
+        subgraphs: &Subgraphs,
+    ) -> impl Iterator<Item = DefinitionView<'_>> {
         let definitions = &subgraphs.definitions.definitions;
         let start = definitions.partition_point(|def| def.subgraph_id < self);
         let subgraph_definitions = definitions[start..]
             .iter()
             .take_while(move |def| def.subgraph_id == self);
-        subgraph_definitions.enumerate().map(move |(idx, record)| View {
-            id: (start + idx).into(),
-            record,
-        })
+        subgraph_definitions
+            .enumerate()
+            .map(move |(idx, record)| View {
+                id: (start + idx).into(),
+                record,
+            })
     }
 
     /// Implementers of the given interface in this subgraph.
@@ -164,6 +181,11 @@ impl SubgraphId {
             .interface_impls
             .iter()
             .filter(move |(implementee, _implementer)| *implementee == interface_name)
-            .filter_map(move |(_, implementer)| subgraphs.definition_names.get(&(*implementer, self)).copied())
+            .filter_map(move |(_, implementer)| {
+                subgraphs
+                    .definition_names
+                    .get(&(*implementer, self))
+                    .copied()
+            })
     }
 }

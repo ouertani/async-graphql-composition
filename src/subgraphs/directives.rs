@@ -72,7 +72,11 @@ impl Subgraphs {
         self.directives.authenticated.insert(id);
     }
 
-    pub(crate) fn insert_composed_directive(&mut self, subgraph_id: SubgraphId, directive_name: StringId) {
+    pub(crate) fn insert_composed_directive(
+        &mut self,
+        subgraph_id: SubgraphId,
+        directive_name: StringId,
+    ) {
         self.directives
             .composed_directives
             .insert((subgraph_id, directive_name));
@@ -83,13 +87,21 @@ impl Subgraphs {
         self.directives.deprecated.insert(id, Deprecated { reason });
     }
 
-    pub(crate) fn insert_provides(&mut self, id: DirectiveSiteId, fields: &str) -> Result<(), String> {
+    pub(crate) fn insert_provides(
+        &mut self,
+        id: DirectiveSiteId,
+        fields: &str,
+    ) -> Result<(), String> {
         let fields = self.selection_set_from_str(fields, "provides", "fields")?;
         self.directives.provides.insert(id, fields);
         Ok(())
     }
 
-    pub(crate) fn insert_requires(&mut self, id: DirectiveSiteId, fields: &str) -> Result<(), String> {
+    pub(crate) fn insert_requires(
+        &mut self,
+        id: DirectiveSiteId,
+        fields: &str,
+    ) -> Result<(), String> {
         let fields = self.selection_set_from_str(fields, "requires", "fields")?;
         self.directives.requires.insert(id, fields);
         Ok(())
@@ -100,7 +112,9 @@ impl Subgraphs {
     }
 
     pub(crate) fn is_composed_directive(&self, subgraph_id: SubgraphId, name_id: StringId) -> bool {
-        self.directives.composed_directives.contains(&(subgraph_id, name_id))
+        self.directives
+            .composed_directives
+            .contains(&(subgraph_id, name_id))
     }
 
     pub(crate) fn append_required_scopes(&mut self, id: DirectiveSiteId, scopes: Vec<StringId>) {
@@ -128,8 +142,14 @@ impl Subgraphs {
         self.directives.extra_directives_on_schema_definition.iter()
     }
 
-    pub(crate) fn push_directive_definition(&mut self, definition: DirectiveDefinition) -> DirectiveDefinitionId {
-        self.directives.directive_definitions.push_return_idx(definition).into()
+    pub(crate) fn push_directive_definition(
+        &mut self,
+        definition: DirectiveDefinition,
+    ) -> DirectiveDefinitionId {
+        self.directives
+            .directive_definitions
+            .push_return_idx(definition)
+            .into()
     }
 
     /// Push a directive that can go straight to composition IR.
@@ -138,7 +158,9 @@ impl Subgraphs {
         directive_site_id: DirectiveSiteId,
         directive: crate::composition_ir::Directive,
     ) {
-        self.directives.ir_directives.push((directive_site_id, directive));
+        self.directives
+            .ir_directives
+            .push((directive_site_id, directive));
     }
 
     pub(crate) fn push_directive(&mut self, directive: ExtraDirectiveRecord) {
@@ -209,7 +231,10 @@ impl DirectiveSiteId {
         subgraphs.directives.interface_object.contains(self)
     }
 
-    pub(crate) fn iter_extra_directives(self, subgraphs: &Subgraphs) -> impl Iterator<Item = ExtraDirective<'_>> {
+    pub(crate) fn iter_extra_directives(
+        self,
+        subgraphs: &Subgraphs,
+    ) -> impl Iterator<Item = ExtraDirective<'_>> {
         let instances = &subgraphs.directives.extra_directives;
         let partition_point = instances.partition_point(|record| record.directive_site_id < self);
 
@@ -228,7 +253,8 @@ impl DirectiveSiteId {
         subgraphs: &Subgraphs,
     ) -> impl Iterator<Item = &crate::composition_ir::Directive> {
         let instances = &subgraphs.directives.ir_directives;
-        let partition_point = instances.partition_point(|(directive_site_id, _)| *directive_site_id < self);
+        let partition_point =
+            instances.partition_point(|(directive_site_id, _)| *directive_site_id < self);
 
         instances[partition_point..]
             .iter()
@@ -252,7 +278,11 @@ impl DirectiveSiteId {
     /// }
     /// ```
     pub(crate) fn provides(self, subgraphs: &Subgraphs) -> Option<&[Selection]> {
-        subgraphs.directives.provides.get(&self).map(|provides| &**provides)
+        subgraphs
+            .directives
+            .provides
+            .get(&self)
+            .map(|provides| &**provides)
     }
 
     /// ```ignore.graphql
@@ -264,7 +294,11 @@ impl DirectiveSiteId {
     /// }
     /// ```
     pub(crate) fn requires(self, subgraphs: &Subgraphs) -> Option<&[Selection]> {
-        subgraphs.directives.requires.get(&self).map(|requires| &**requires)
+        subgraphs
+            .directives
+            .requires
+            .get(&self)
+            .map(|requires| &**requires)
     }
 
     /// ```graphql,ignore
@@ -286,7 +320,10 @@ impl DirectiveSiteId {
             .map(|(_, policies)| policies.as_slice())
     }
 
-    pub(crate) fn requires_scopes(self, subgraphs: &Subgraphs) -> impl Iterator<Item = &[StringId]> {
+    pub(crate) fn requires_scopes(
+        self,
+        subgraphs: &Subgraphs,
+    ) -> impl Iterator<Item = &[StringId]> {
         subgraphs
             .directives
             .requires_scopes

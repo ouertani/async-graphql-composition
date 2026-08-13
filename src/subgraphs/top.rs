@@ -8,11 +8,13 @@ impl Subgraphs {
             || subgraph.subscription_type == Some(definition)
     }
 
-    pub(crate) fn iter_subgraphs(&self) -> impl ExactSizeIterator<Item = View<'_, SubgraphId, Subgraph>> {
-        self.subgraphs
-            .iter()
-            .enumerate()
-            .map(|(idx, record)| View { id: idx.into(), record })
+    pub(crate) fn iter_subgraphs(
+        &self,
+    ) -> impl ExactSizeIterator<Item = View<'_, SubgraphId, Subgraph>> {
+        self.subgraphs.iter().enumerate().map(|(idx, record)| View {
+            id: idx.into(),
+            record,
+        })
     }
 
     pub(crate) fn push_subgraph(&mut self, name: &str, url: Option<&str>) -> SubgraphId {
@@ -44,7 +46,11 @@ impl Subgraphs {
         self.subgraphs[usize::from(subgraph)].mutation_type = Some(mutation_type);
     }
 
-    pub(crate) fn set_subscription_type(&mut self, subgraph: SubgraphId, subscription_type: DefinitionId) {
+    pub(crate) fn set_subscription_type(
+        &mut self,
+        subgraph: SubgraphId,
+        subscription_type: DefinitionId,
+    ) {
         self.subgraphs[usize::from(subgraph)].subscription_type = Some(subscription_type);
     }
 }

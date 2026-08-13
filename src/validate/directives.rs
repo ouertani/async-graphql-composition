@@ -1,7 +1,10 @@
 use super::*;
 
 pub(super) fn validate(context: &mut ValidateContext<'_>) {
-    for (_, directive) in context.subgraphs.iter_extra_directives_on_schema_definition() {
+    for (_, directive) in context
+        .subgraphs
+        .iter_extra_directives_on_schema_definition()
+    {
         let subgraphs::DirectiveProvenance::Linked {
             linked_schema_id,
             is_composed_directive,

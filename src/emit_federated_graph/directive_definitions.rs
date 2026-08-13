@@ -2,12 +2,14 @@ use super::*;
 
 pub(super) fn emit_directive_definitions(ir: &CompositionIr, ctx: &mut Context<'_>) {
     for definition in &ir.directive_definitions {
-        let id = ctx.out.push_directive_definition(federated::DirectiveDefinitionRecord {
-            namespace: None,
-            name: definition.name,
-            locations: definition.locations,
-            repeatable: definition.repeatable,
-        });
+        let id = ctx
+            .out
+            .push_directive_definition(federated::DirectiveDefinitionRecord {
+                namespace: None,
+                name: definition.name,
+                locations: definition.locations,
+                repeatable: definition.repeatable,
+            });
 
         for argument in &definition.arguments {
             let r#type = ctx.insert_field_type(argument.r#type);
@@ -19,7 +21,10 @@ pub(super) fn emit_directive_definitions(ir: &CompositionIr, ctx: &mut Context<'
             let argument = federated::InputValueDefinition {
                 name: argument.name,
                 r#type,
-                directives: super::directive::transform_arbitray_type_directives(ctx, &argument.directives),
+                directives: super::directive::transform_arbitray_type_directives(
+                    ctx,
+                    &argument.directives,
+                ),
                 description: argument.description,
                 default,
             };

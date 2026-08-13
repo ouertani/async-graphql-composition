@@ -61,10 +61,14 @@ pub(crate) struct FieldTuple {
 
 impl Subgraphs {
     pub(crate) fn iter_fields(&self) -> impl Iterator<Item = View<'_, FieldId, FieldTuple>> {
-        self.fields.fields.iter().enumerate().map(|(index, record)| View {
-            id: index.into(),
-            record,
-        })
+        self.fields
+            .fields
+            .iter()
+            .enumerate()
+            .map(|(index, record)| View {
+                id: index.into(),
+                record,
+            })
     }
 
     pub(crate) fn push_field(&mut self, record: FieldTuple) {
@@ -82,7 +86,10 @@ impl Subgraphs {
             .arguments
             .iter()
             .enumerate()
-            .map(|(idx, record)| View { id: idx.into(), record })
+            .map(|(idx, record)| View {
+                id: idx.into(),
+                record,
+            })
     }
 }
 
@@ -98,13 +105,15 @@ impl FieldTuple {
         subgraphs: &'a Subgraphs,
     ) -> impl Iterator<Item = ArgumentView<'a>> + 'b {
         let start = subgraphs.fields.arguments.partition_point(|arg| {
-            (arg.parent_definition_id, arg.parent_field_name) < (self.parent_definition_id, self.name)
+            (arg.parent_definition_id, arg.parent_field_name)
+                < (self.parent_definition_id, self.name)
         });
 
         subgraphs.fields.arguments[start..]
             .iter()
             .take_while(|arg| {
-                (self.parent_definition_id, self.name) == (arg.parent_definition_id, arg.parent_field_name)
+                (self.parent_definition_id, self.name)
+                    == (arg.parent_definition_id, arg.parent_field_name)
             })
             .enumerate()
             .map(move |(idx, record)| View {
@@ -113,7 +122,11 @@ impl FieldTuple {
             })
     }
 
-    pub(crate) fn argument_by_name<'a>(&self, subgraphs: &'a Subgraphs, name: StringId) -> Option<ArgumentView<'a>> {
+    pub(crate) fn argument_by_name<'a>(
+        &self,
+        subgraphs: &'a Subgraphs,
+        name: StringId,
+    ) -> Option<ArgumentView<'a>> {
         subgraphs
             .fields
             .arguments
@@ -162,11 +175,17 @@ impl DefinitionId {
             })
     }
 
-    pub(crate) fn field_by_name(self, subgraphs: &Subgraphs, name: StringId) -> Option<View<'_, FieldId, FieldTuple>> {
+    pub(crate) fn field_by_name(
+        self,
+        subgraphs: &Subgraphs,
+        name: StringId,
+    ) -> Option<View<'_, FieldId, FieldTuple>> {
         subgraphs
             .fields
             .fields
-            .binary_search_by_key(&(self, name), |field| (field.parent_definition_id, field.name))
+            .binary_search_by_key(&(self, name), |field| {
+                (field.parent_definition_id, field.name)
+            })
             .ok()
             .map(|idx| View {
                 id: idx.into(),

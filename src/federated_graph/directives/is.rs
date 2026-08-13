@@ -1,58 +1,27 @@
-use cynic_parser_deser::{ConstDeserializer as _, ValueDeserialize};
+use crate::serde::const_value_to_json_value;
+use async_graphql_value::ConstValue;
+use serde::Deserialize;
 
-/// The composite spec `@is` directive, but in the context of a federated schema.
-///
-/// `directive @is(field: FieldSelectionMap!) on ARGUMENT_DEFINITION`
-///
-/// Reference: https://github.com/graphql/composite-schemas-spec/blob/main/spec/Section%202%20--%20Source%20Schema.md#is
-pub struct IsDirective<'a> {
-    pub field: &'a str,
+#[derive(Deserialize, Debug)]
+pub struct IsDirective {
+    pub field: String,
 }
 
-impl<'a> ValueDeserialize<'a> for IsDirective<'a> {
-    fn deserialize(input: cynic_parser_deser::DeserValue<'a>) -> Result<Self, cynic_parser_deser::Error> {
-        let cynic_parser_deser::DeserValue::Object(obj) = input else {
-            return Err(cynic_parser_deser::Error::unexpected_type(
-                cynic_parser_deser::value::ValueType::Object,
-                input,
-            ));
-        };
-
-        let mut field_field = None;
-
-        for field in obj.fields() {
-            match field.name() {
-                "field" => field_field = Some(field.value().deserialize()?),
-                other => {
-                    return Err(cynic_parser_deser::Error::UnknownField {
-                        name: other.to_string(),
-                        field_type: field.value().into(),
-                        field_span: field.name_span(),
-                    });
-                }
-            }
-        }
-
-        let Some(field) = field_field else {
-            return Err(cynic_parser_deser::Error::MissingField {
-                name: "field".to_owned(),
-                object_span: obj.span(),
-            });
-        };
-
-        Ok(IsDirective { field })
+impl IsDirective {
+    pub(crate) fn from_const_value(value: ConstValue) -> Result<Self, serde_json::Error> {
+        let json = const_value_to_json_value("field", &value);
+        serde_json::from_value(json)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{super::*, *};
+    use super::*;
 
     #[test]
-    fn test_is_directive() {
-        let doc = directive_test_document("@is(field: \"someField\")");
-        let value = parse_from_test_document::<IsDirective<'_>>(&doc).unwrap();
-
-        assert_eq!(value.field, "someField");
+    fn test_is() {
+        let json = serde_json::json!({"field": "someField"});
+        let directive: IsDirective = serde_json::from_value(json).unwrap();
+        assert_eq!(directive.field, "someField");
     }
 }

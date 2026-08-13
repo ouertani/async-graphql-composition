@@ -1,7 +1,13 @@
 use super::*;
 
-pub(super) fn display_schema_definition(graph: &FederatedGraph, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-    let query_root_defined = graph.roots.query.is_some_and(|root| !graph[root].fields.is_empty());
+pub(super) fn display_schema_definition(
+    graph: &FederatedGraph,
+    f: &mut fmt::Formatter<'_>,
+) -> fmt::Result {
+    let query_root_defined = graph
+        .roots
+        .query
+        .is_some_and(|root| !graph[root].fields.is_empty());
 
     if !query_root_defined {
         f.write_str("extend ")?;

@@ -9,7 +9,9 @@ pub struct Diagnostics(Vec<Diagnostic>);
 impl Diagnostics {
     /// Is any of the diagnostics fatal, i.e. a hard error?
     pub fn any_fatal(&self) -> bool {
-        self.0.iter().any(|diagnostic| diagnostic.severity.is_error())
+        self.0
+            .iter()
+            .any(|diagnostic| diagnostic.severity.is_error())
     }
 
     /// Is there any diagnostic warning or error
@@ -202,7 +204,9 @@ impl CompositeSchemasSourceSchemaValidationErrorCode {
         use CompositeSchemasSourceSchemaValidationErrorCode::*;
 
         match self {
-            QueryRootTypeInaccessible | OverrideFromSelf | ProvidesDirectiveInFieldsArgument => Severity::Error,
+            QueryRootTypeInaccessible | OverrideFromSelf | ProvidesDirectiveInFieldsArgument => {
+                Severity::Error
+            }
 
             LookupReturnsNonNullableType => Severity::Warning,
         }

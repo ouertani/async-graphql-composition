@@ -13,8 +13,8 @@ mod unions;
 mod view;
 
 pub(crate) use self::{
-    definitions::*, directives::*, enums::*, extensions::*, field_types::*, fields::*, ids::*, keys::*,
-    linked_schemas::*, strings::StringId, top::*, view::View,
+    definitions::*, directives::*, enums::*, extensions::*, field_types::*, fields::*, ids::*,
+    keys::*, linked_schemas::*, strings::StringId, top::*, view::View,
 };
 
 use crate::VecExt;
@@ -75,37 +75,42 @@ const BUILTIN_SCALARS: [&str; 5] = ["ID", "String", "Boolean", "Int", "Float"];
 /// returned when a subgraph cannot be ingested
 #[derive(Debug)]
 pub struct IngestError {
-    error: cynic_parser::Error,
-    report: String,
-}
-
-impl std::error::Error for IngestError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        self.error.source()
-    }
+    error: async_graphql_parser::Error,
+    sdl: String,
 }
 
 impl std::fmt::Display for IngestError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        if f.alternate() {
-            return self.report.fmt(f);
-        }
-        std::fmt::Display::fmt(&self.error, f)
+        write!(
+            f,
+            "Error parsing schema:\n{}\n\nSDL:\n{}",
+            self.error, self.sdl
+        )
     }
 }
 
 impl Subgraphs {
     /// Add a subgraph to compose.
-    pub fn ingest(&mut self, subgraph_schema: &cynic_parser::TypeSystemDocument, name: &str, url: Option<&str>) {
+    pub fn ingest(
+        &mut self,
+        subgraph_schema: &async_graphql_parser::types::ServiceDocument,
+        name: &str,
+        url: Option<&str>,
+    ) {
         crate::ingest_subgraph::ingest_subgraph(subgraph_schema, name, url, self);
     }
 
     /// Add a subgraph to compose.
-    pub fn ingest_str(&mut self, subgraph_schema: &str, name: &str, url: Option<&str>) -> Result<(), IngestError> {
+    pub fn ingest_str(
+        &mut self,
+        subgraph_schema: &str,
+        name: &str,
+        url: Option<&str>,
+    ) -> Result<(), IngestError> {
         let subgraph_schema =
-            cynic_parser::parse_type_system_document(subgraph_schema).map_err(|error| IngestError {
-                report: error.to_report(subgraph_schema).to_string(),
+            async_graphql_parser::parse_schema(subgraph_schema).map_err(|error| IngestError {
                 error,
+                sdl: subgraph_schema.to_owned(),
             })?;
         crate::ingest_subgraph::ingest_subgraph(&subgraph_schema, name, url, self);
         Ok(())
@@ -115,7 +120,10 @@ impl Subgraphs {
     ///
     /// It is safe to add the same extension (same name) multiple times. It will only be an error if the urls are not compatible. Different remote versions are compatible between each other, but different paths are not compatible, and local paths are not compatible with remote urls.
     #[doc(hidden)]
-    pub fn ingest_loaded_extensions(&mut self, extensions: impl IntoIterator<Item = crate::LoadedExtension>) {
+    pub fn ingest_loaded_extensions(
+        &mut self,
+        extensions: impl IntoIterator<Item = crate::LoadedExtension>,
+    ) {
         self.extensions
             .extend(extensions.into_iter().map(|ext| ExtensionRecord {
                 url: self.strings.intern(ext.url.as_str()),
@@ -132,7 +140,10 @@ impl Subgraphs {
     /// Iterate over groups of definitions to compose. The definitions are grouped by name. The
     /// argument is a closure that receives each group as argument. The order of iteration is
     /// deterministic but unspecified.
-    pub(crate) fn iter_definition_groups<'a>(&'a self, mut compose_fn: impl FnMut(&[DefinitionView<'a>])) {
+    pub(crate) fn iter_definition_groups<'a>(
+        &'a self,
+        mut compose_fn: impl FnMut(&[DefinitionView<'a>]),
+    ) {
         let mut key = None;
         let mut buf = Vec::new();
 
@@ -192,7 +203,11 @@ impl Subgraphs {
             .sort_unstable_by_key(|field| (field.parent_definition_id, field.name));
 
         self.fields.arguments.sort_unstable_by_key(|argument| {
-            (argument.parent_definition_id, argument.parent_field_name, argument.name)
+            (
+                argument.parent_definition_id,
+                argument.parent_field_name,
+                argument.name,
+            )
         });
     }
 }

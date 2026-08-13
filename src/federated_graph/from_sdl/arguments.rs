@@ -1,15 +1,11 @@
-use super::ast;
 use async_graphql_value::ConstValue;
 
-pub(super) trait GetArgumentsExt<'a> {
-    fn get_argument(&self, argument_name: &str) -> Option<&'a ConstValue>;
+pub(super) trait GetArgumentsExt {
+    fn get_argument(&self, argument_name: &str) -> Option<&ConstValue>;
 }
 
-impl<'a> GetArgumentsExt<'a> for ast::ConstDirective<'a> {
-    fn get_argument(&self, argument_name: &str) -> Option<&'a ConstValue> {
-        self.arguments
-            .iter()
-            .find(|(name, _)| name.node == argument_name)
-            .map(|(_, value)| &value.node)
+impl<'a> GetArgumentsExt for async_graphql_parser::types::ConstDirective {
+    fn get_argument(&self, argument_name: &str) -> Option<&ConstValue> {
+        self.arguments.get_argument(argument_name).map(|v| &v.node)
     }
 }

@@ -87,7 +87,9 @@ impl StringsIr {
     }
 
     pub(crate) fn lookup(&self, string: &str) -> Option<federated::StringId> {
-        Some(federated::StringId::from(self.strings.get_index_of(string)?))
+        Some(federated::StringId::from(
+            self.strings.get_index_of(string)?,
+        ))
     }
 
     pub(crate) fn into_federated_strings(self) -> Vec<String> {

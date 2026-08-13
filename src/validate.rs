@@ -21,7 +21,9 @@ pub(crate) fn validate_pre_merge(ctx: &mut ValidateContext<'_>) {
 
 fn validate_root_nonempty(ctx: &mut ValidateContext<'_>) {
     if ctx.subgraphs.iter_subgraphs().all(|subgraph| {
-        subgraph.query_type.is_none() && subgraph.mutation_type.is_none() && subgraph.subscription_type.is_none()
+        subgraph.query_type.is_none()
+            && subgraph.mutation_type.is_none()
+            && subgraph.subscription_type.is_none()
     }) {
         ctx.diagnostics.push_fatal(String::from(
             "None of the subgraphs define any root (Query, Mutation, Subscription) type. The federated graph cannot be empty.",

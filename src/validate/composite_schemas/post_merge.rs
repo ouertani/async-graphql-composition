@@ -6,7 +6,10 @@ use crate::{
 };
 
 // https://graphql.github.io/composite-schemas-spec/draft/#sec-Invalid-Field-Sharing
-pub(crate) fn invalid_field_sharing(ctx: &mut ValidateContext<'_>, fields: &[subgraphs::FieldView<'_>]) {
+pub(crate) fn invalid_field_sharing(
+    ctx: &mut ValidateContext<'_>,
+    fields: &[subgraphs::FieldView<'_>],
+) {
     if fields.iter().any(|field| {
         field.is_part_of_key(ctx.subgraphs)
             || field.directives.shareable(ctx.subgraphs)

@@ -225,7 +225,10 @@ impl std::ops::DerefMut for SelectionSet {
 pub(crate) enum Selection {
     Typename,
     Field(FieldSelection),
-    InlineFragment { on: Definition, subselection: SelectionSet },
+    InlineFragment {
+        on: Definition,
+        subselection: SelectionSet,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, PartialOrd)]
@@ -265,7 +268,8 @@ pub type Fields = Range<FieldId>;
 /// A (start, len) range in FederatedSchema.
 pub type InputValueDefinitions = (InputValueDefinitionId, usize);
 
-pub const NO_INPUT_VALUE_DEFINITION: InputValueDefinitions = (InputValueDefinitionId::const_from_usize(0), 0);
+pub const NO_INPUT_VALUE_DEFINITION: InputValueDefinitions =
+    (InputValueDefinitionId::const_from_usize(0), 0);
 pub const NO_FIELDS: Fields = Range {
     start: FieldId::const_from_usize(0),
     end: FieldId::const_from_usize(0),

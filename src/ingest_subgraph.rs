@@ -10,13 +10,15 @@ mod nested_key_fields;
 mod schema_definitions;
 
 use self::{
-    directive_definitions::*, directives::*, nested_key_fields::ingest_nested_key_fields, schema_definitions::*,
+    directive_definitions::*, directives::*, nested_key_fields::ingest_nested_key_fields,
+    schema_definitions::*,
 };
 use crate::{
     Subgraphs,
     subgraphs::{self, DefinitionId, DefinitionKind, DirectiveSiteId, SubgraphId},
 };
-use cynic_parser::{ConstValue, type_system as ast};
+use async_graphql_parser::types as ast;
+use async_graphql_value::ConstValue;
 
 /// _Service is a special type exposed by subgraphs. It should not be composed.
 const SERVICE_TYPE_NAME: &str = "_Service";
@@ -25,14 +27,14 @@ const SERVICE_TYPE_NAME: &str = "_Service";
 const ENTITY_UNION_NAME: &str = "_Entity";
 
 struct Context<'a> {
-    document: &'a ast::TypeSystemDocument,
+    document: &'a ast::ServiceDocument,
     subgraph_id: SubgraphId,
     subgraphs: &'a mut Subgraphs,
     root_type_matcher: RootTypeMatcher<'a>,
 }
 
 pub(crate) fn ingest_subgraph(
-    document: &ast::TypeSystemDocument,
+    document: &ast::ServiceDocument,
     name: &str,
     url: Option<&str>,
     subgraphs: &mut Subgraphs,
@@ -57,28 +59,30 @@ pub(crate) fn ingest_subgraph(
 fn ingest_top_level_definitions(ctx: &mut Context<'_>) {
     let subgraph_id = ctx.subgraph_id;
 
-    for definition in ctx.document.definitions() {
+    for definition in &ctx.document.definitions {
         match definition {
-            ast::Definition::Type(type_definition) | ast::Definition::TypeExtension(type_definition) => {
-                let type_name = type_definition.name();
+            ast::TypeSystemDefinition::Type(type_definition) => {
+                let type_definition = &type_definition.node;
+                let type_name = &type_definition.name.node;
 
                 let description = type_definition
-                    .description()
-                    .map(|description| ctx.subgraphs.strings.intern(description.to_cow()));
+                    .description
+                    .as_ref()
+                    .map(|description| ctx.subgraphs.strings.intern(&*description.node));
 
-                let definition_id = match type_definition {
-                    ast::TypeDefinition::Object(_) if type_name == SERVICE_TYPE_NAME => continue,
-                    ast::TypeDefinition::Union(_) if type_name == ENTITY_UNION_NAME => continue,
+                let definition_id = match &type_definition.kind {
+                    ast::TypeKind::Object(_) if *type_name == SERVICE_TYPE_NAME => continue,
+                    ast::TypeKind::Union(_) if *type_name == ENTITY_UNION_NAME => continue,
 
-                    ast::TypeDefinition::Object(_) => {
+                    ast::TypeKind::Object(_) => {
                         let definition_id = ctx.subgraphs.get_or_push_definition(
                             subgraph_id,
-                            type_name,
+                            &type_definition.name.node,
                             DefinitionKind::Object,
                             description,
                         );
 
-                        match ctx.root_type_matcher.match_name(type_name) {
+                        match ctx.root_type_matcher.match_name(&type_definition.name.node) {
                             RootTypeMatch::Query => {
                                 ctx.subgraphs.set_query_type(subgraph_id, definition_id);
                             }
@@ -86,7 +90,8 @@ fn ingest_top_level_definitions(ctx: &mut Context<'_>) {
                                 ctx.subgraphs.set_mutation_type(subgraph_id, definition_id);
                             }
                             RootTypeMatch::Subscription => {
-                                ctx.subgraphs.set_subscription_type(subgraph_id, definition_id);
+                                ctx.subgraphs
+                                    .set_subscription_type(subgraph_id, definition_id);
                             }
                             RootTypeMatch::NotRootButHasDefaultRootName => {
                                 ctx.subgraphs.push_ingestion_diagnostic(subgraph_id, format!("The {type_name} type has the default name for a root but is itself not a root. This is not valid in a federation context."));
@@ -96,44 +101,51 @@ fn ingest_top_level_definitions(ctx: &mut Context<'_>) {
 
                         definition_id
                     }
-                    ast::TypeDefinition::Interface(_interface_type) => ctx.subgraphs.get_or_push_definition(
+                    ast::TypeKind::Interface(_) => ctx.subgraphs.get_or_push_definition(
                         subgraph_id,
-                        type_name,
+                        &type_definition.name.node,
                         DefinitionKind::Interface,
                         description,
                     ),
-                    ast::TypeDefinition::Union(_) => {
-                        ctx.subgraphs
-                            .get_or_push_definition(subgraph_id, type_name, DefinitionKind::Union, description)
-                    }
-                    ast::TypeDefinition::InputObject(_) => ctx.subgraphs.get_or_push_definition(
+                    ast::TypeKind::Union(_) => ctx.subgraphs.get_or_push_definition(
                         subgraph_id,
-                        type_name,
+                        &type_definition.name.node,
+                        DefinitionKind::Union,
+                        description,
+                    ),
+                    ast::TypeKind::InputObject(_) => ctx.subgraphs.get_or_push_definition(
+                        subgraph_id,
+                        &type_definition.name.node,
                         DefinitionKind::InputObject,
                         description,
                     ),
 
-                    ast::TypeDefinition::Scalar(_) => ctx.subgraphs.get_or_push_definition(
+                    ast::TypeKind::Scalar => ctx.subgraphs.get_or_push_definition(
                         subgraph_id,
-                        type_name,
+                        &type_definition.name.node,
                         DefinitionKind::Scalar,
                         description,
                     ),
 
-                    ast::TypeDefinition::Enum(_enum_type) => {
-                        ctx.subgraphs
-                            .get_or_push_definition(subgraph_id, type_name, DefinitionKind::Enum, description)
-                    }
+                    ast::TypeKind::Enum(_) => ctx.subgraphs.get_or_push_definition(
+                        subgraph_id,
+                        &type_definition.name.node,
+                        DefinitionKind::Enum,
+                        description,
+                    ),
                 };
 
                 let directive_site_id = ctx.subgraphs.at(definition_id).directives;
-                directives::ingest_directives(ctx, directive_site_id, type_definition.directives(), |_| {
-                    type_name.to_owned()
-                });
+                directives::ingest_directives(
+                    ctx,
+                    directive_site_id,
+                    &type_definition.directives,
+                    |_| type_definition.name.node.to_string(),
+                );
 
-                directives::ingest_keys(definition_id, type_definition.directives(), ctx);
+                directives::ingest_keys(definition_id, &type_definition.directives, ctx);
             }
-            ast::Definition::Directive(_) | ast::Definition::Schema(_) | ast::Definition::SchemaExtension(_) => (),
+            ast::TypeSystemDefinition::Directive(_) | ast::TypeSystemDefinition::Schema(_) => (),
         }
     }
 }
@@ -142,33 +154,39 @@ fn ingest_definition_bodies(ctx: &mut Context<'_>) {
     let document = ctx.document;
     let subgraph_id = ctx.subgraph_id;
 
-    let type_definitions = document.definitions().filter_map(|def| match def {
-        ast::Definition::Type(ty) | ast::Definition::TypeExtension(ty) => Some(ty),
+    let type_definitions = document.definitions.iter().filter_map(|def| match def {
+        ast::TypeSystemDefinition::Type(ty) => Some(ty),
         _ => None,
     });
 
     for definition in type_definitions {
-        match definition {
-            ast::TypeDefinition::Union(_) if definition.name() == ENTITY_UNION_NAME => continue,
-            ast::TypeDefinition::Union(union) => {
-                let Some(union_id) = ctx.subgraphs.definition_by_name(definition.name(), subgraph_id) else {
+        let definition = &definition.node;
+        let type_name = &definition.name.node;
+
+        match &definition.kind {
+            ast::TypeKind::Union(_) if *type_name == ENTITY_UNION_NAME => continue,
+            ast::TypeKind::Union(union) => {
+                let Some(union_id) = ctx.subgraphs.definition_by_name(type_name, subgraph_id)
+                else {
                     ctx.subgraphs.push_ingestion_diagnostic(
                         subgraph_id,
                         format!(
                             "Union type `{}` is used but not defined in the subgraph.",
-                            definition.name()
+                            type_name
                         ),
                     );
                     continue;
                 };
 
-                for member in union.members() {
-                    let Some(member_id) = ctx.subgraphs.definition_by_name(member.name(), subgraph_id) else {
+                for member in &union.members {
+                    let Some(member_id) =
+                        ctx.subgraphs.definition_by_name(&member.node, subgraph_id)
+                    else {
                         ctx.subgraphs.push_ingestion_diagnostic(
                             subgraph_id,
                             format!(
                                 "Union member `{}` is used but not defined in the subgraph.",
-                                member.name()
+                                member.node
                             ),
                         );
                         continue;
@@ -176,97 +194,104 @@ fn ingest_definition_bodies(ctx: &mut Context<'_>) {
                     ctx.subgraphs.push_union_member(union_id, member_id);
                 }
             }
-            ast::TypeDefinition::InputObject(input_object) => {
-                let Some(definition_id) = ctx.subgraphs.definition_by_name(definition.name(), subgraph_id) else {
+            ast::TypeKind::InputObject(input_object) => {
+                let Some(definition_id) = ctx.subgraphs.definition_by_name(type_name, subgraph_id)
+                else {
                     ctx.subgraphs.push_ingestion_diagnostic(
                         subgraph_id,
                         format!(
                             "Input object type `{}` is used but not defined in the subgraph.",
-                            definition.name()
+                            type_name
                         ),
                     );
                     continue;
                 };
-                fields::ingest_input_fields(ctx, definition_id, input_object.fields());
+                fields::ingest_input_fields(ctx, definition_id, &input_object.fields);
             }
-            ast::TypeDefinition::Interface(interface) => {
-                let Some(definition_id) = ctx.subgraphs.definition_by_name(interface.name(), subgraph_id) else {
+            ast::TypeKind::Interface(interface) => {
+                let Some(definition_id) = ctx.subgraphs.definition_by_name(type_name, subgraph_id)
+                else {
                     ctx.subgraphs.push_ingestion_diagnostic(
                         subgraph_id,
                         format!(
                             "Interface type `{}` is used but not defined in the subgraph.",
-                            interface.name()
+                            type_name
                         ),
                     );
                     continue;
                 };
 
-                for implemented_interface in interface.implements_interfaces() {
-                    let Some(implemented_interface) =
-                        ctx.subgraphs.definition_by_name(implemented_interface, subgraph_id)
+                for implemented_interface in &interface.implements {
+                    let Some(implemented_interface_id) = ctx
+                        .subgraphs
+                        .definition_by_name(&implemented_interface.node, subgraph_id)
                     else {
                         ctx.subgraphs.push_ingestion_diagnostic(
                             subgraph_id,
                             format!(
                                 "Interface `{}` implements `{}`, but `{}` is not defined in the subgraph.",
-                                interface.name(),
-                                implemented_interface,
-                                implemented_interface
+                                type_name,
+                                implemented_interface.node,
+                                implemented_interface.node
                             ),
                         );
                         continue;
                     };
 
-                    ctx.subgraphs.push_interface_impl(definition_id, implemented_interface);
+                    ctx.subgraphs
+                        .push_interface_impl(definition_id, implemented_interface_id);
                 }
 
                 let is_query_root_type = false; // interfaces can't be at the root
 
-                fields::ingest_fields(ctx, definition_id, interface.fields(), is_query_root_type);
+                fields::ingest_fields(ctx, definition_id, &interface.fields, is_query_root_type);
             }
-            ast::TypeDefinition::Object(_) if definition.name() == SERVICE_TYPE_NAME => continue,
-            ast::TypeDefinition::Object(object_type) => {
-                let Some(definition_id) = ctx.subgraphs.definition_by_name(definition.name(), subgraph_id) else {
+            ast::TypeKind::Object(_) if *type_name == SERVICE_TYPE_NAME => continue,
+            ast::TypeKind::Object(object_type) => {
+                let Some(definition_id) = ctx.subgraphs.definition_by_name(type_name, subgraph_id)
+                else {
                     ctx.subgraphs.push_ingestion_diagnostic(
                         subgraph_id,
                         format!(
                             "Object type `{}` is used but not defined in the subgraph.",
-                            definition.name()
+                            type_name
                         ),
                     );
                     continue;
                 };
 
-                for implemented_interface in object_type.implements_interfaces() {
-                    let Some(implemented_interface) =
-                        ctx.subgraphs.definition_by_name(implemented_interface, subgraph_id)
+                for implemented_interface in &object_type.implements {
+                    let Some(implemented_interface_id) = ctx
+                        .subgraphs
+                        .definition_by_name(&implemented_interface.node, subgraph_id)
                     else {
                         ctx.subgraphs.push_ingestion_diagnostic(
                             subgraph_id,
                             format!(
                                 "Object type `{}` implements `{}`, but `{}` is not defined in the subgraph.",
-                                object_type.name(),
-                                implemented_interface,
-                                implemented_interface
+                                type_name,
+                                implemented_interface.node,
+                                implemented_interface.node
                             ),
                         );
                         continue;
                     };
 
-                    ctx.subgraphs.push_interface_impl(definition_id, implemented_interface);
+                    ctx.subgraphs
+                        .push_interface_impl(definition_id, implemented_interface_id);
                 }
 
-                let is_query_root_type = ctx.root_type_matcher.is_query(definition.name());
+                let is_query_root_type = ctx.root_type_matcher.is_query(type_name);
 
-                fields::ingest_fields(ctx, definition_id, object_type.fields(), is_query_root_type);
+                fields::ingest_fields(ctx, definition_id, &object_type.fields, is_query_root_type);
             }
-            ast::TypeDefinition::Enum(enum_definition) => {
-                let Some(enum_id) = ctx.subgraphs.definition_by_name(definition.name(), subgraph_id) else {
+            ast::TypeKind::Enum(enum_definition) => {
+                let Some(enum_id) = ctx.subgraphs.definition_by_name(type_name, subgraph_id) else {
                     ctx.subgraphs.push_ingestion_diagnostic(
                         subgraph_id,
                         format!(
                             "Union type `{}` is used but not defined in the subgraph.",
-                            definition.name()
+                            type_name
                         ),
                     );
                     continue;
@@ -279,26 +304,32 @@ fn ingest_definition_bodies(ctx: &mut Context<'_>) {
     }
 }
 
-pub(super) fn ast_value_to_subgraph_value(value: ConstValue<'_>, subgraphs: &mut Subgraphs) -> subgraphs::Value {
+pub(super) fn ast_value_to_subgraph_value(
+    value: ConstValue,
+    subgraphs: &mut Subgraphs,
+) -> subgraphs::Value {
     match &value {
-        ConstValue::Null(_) => subgraphs::Value::Null,
-        ConstValue::Int(n) => subgraphs::Value::Int(n.as_i64()),
-        ConstValue::Float(n) => subgraphs::Value::Float(n.as_f64()),
+        ConstValue::Null => subgraphs::Value::Null,
+        ConstValue::Number(n) if n.is_i64() => subgraphs::Value::Int(n.as_i64().unwrap()),
+        ConstValue::Number(n) if n.is_f64() => subgraphs::Value::Float(n.as_f64().unwrap()),
         ConstValue::String(s) => subgraphs::Value::String(subgraphs.strings.intern(s.as_str())),
-        ConstValue::Boolean(b) => subgraphs::Value::Boolean(b.value()),
-        ConstValue::Enum(e) => subgraphs::Value::Enum(subgraphs.strings.intern(e.name())),
-        ConstValue::List(l) => {
-            subgraphs::Value::List(l.items().map(|v| ast_value_to_subgraph_value(v, subgraphs)).collect())
-        }
+        ConstValue::Boolean(b) => subgraphs::Value::Boolean(*b),
+        ConstValue::Enum(e) => subgraphs::Value::Enum(subgraphs.strings.intern(e.as_str())),
+        ConstValue::List(l) => subgraphs::Value::List(
+            l.iter()
+                .map(|v| ast_value_to_subgraph_value(v.clone(), subgraphs))
+                .collect(),
+        ),
         ConstValue::Object(o) => subgraphs::Value::Object(
-            o.fields()
-                .map(|field| {
+            o.iter()
+                .map(|(name, val)| {
                     (
-                        subgraphs.strings.intern(field.name()),
-                        ast_value_to_subgraph_value(field.value(), subgraphs),
+                        subgraphs.strings.intern(name.as_str()),
+                        ast_value_to_subgraph_value(val.clone(), subgraphs),
                     )
                 })
                 .collect(),
         ),
+        _ => subgraphs::Value::Null,
     }
 }

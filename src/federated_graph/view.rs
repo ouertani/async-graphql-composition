@@ -59,7 +59,10 @@ impl<Id, Record> AsRef<Record> for ViewNested<'_, Id, Record> {
 
 impl<'a, Id, Record> ViewNested<'a, Id, Record> {
     /// Continue navigating with the next ID.
-    pub fn then<NextId, NextRecord>(&self, next: impl FnOnce(&Record) -> NextId) -> ViewNested<'a, NextId, NextRecord>
+    pub fn then<NextId, NextRecord>(
+        &self,
+        next: impl FnOnce(&Record) -> NextId,
+    ) -> ViewNested<'a, NextId, NextRecord>
     where
         NextId: Copy,
         FederatedGraph: Index<NextId, Output = NextRecord>,
@@ -92,6 +95,9 @@ impl FederatedGraph {
         Id: Copy,
         FederatedGraph: Index<Id, Output = Record>,
     {
-        View { id, record: &self[id] }
+        View {
+            id,
+            record: &self[id],
+        }
     }
 }

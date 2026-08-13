@@ -7,7 +7,10 @@ mod emit_linked_schemas;
 mod federation_builtins;
 mod field_types_map;
 
-use self::{context::Context, directive::*, directive_definitions::emit_directive_definitions, emit_extensions::*};
+use self::{
+    context::Context, directive::*, directive_definitions::emit_directive_definitions,
+    emit_extensions::*,
+};
 use crate::{
     Subgraphs, VecExt,
     composition_ir::{CompositionIr, FieldIr, InputValueDefinitionIr},
@@ -17,15 +20,38 @@ use itertools::Itertools;
 use std::collections::BTreeSet;
 
 /// This can't fail. All the relevant, correct information should already be in the CompositionIr.
-pub(crate) fn emit_federated_graph(mut ir: CompositionIr, subgraphs: &Subgraphs) -> federated::FederatedGraph {
+pub(crate) fn emit_federated_graph(
+    mut ir: CompositionIr,
+    subgraphs: &Subgraphs,
+) -> federated::FederatedGraph {
     let mut out = federated::FederatedGraph {
-        enum_definitions: ir.enum_definitions.iter().map(|(ty, _)| ty.clone()).collect(),
+        enum_definitions: ir
+            .enum_definitions
+            .iter()
+            .map(|(ty, _)| ty.clone())
+            .collect(),
         enum_values: ir.enum_values.iter().map(|v| v.federated.clone()).collect(),
-        scalar_definitions: ir.scalar_definitions.iter().map(|(ty, _)| ty.clone()).collect(),
-        objects: ir.objects.iter().map(|(obj, _directives)| obj.clone()).collect(),
-        interfaces: ir.interfaces.iter().map(|(iface, _directives)| iface.clone()).collect(),
+        scalar_definitions: ir
+            .scalar_definitions
+            .iter()
+            .map(|(ty, _)| ty.clone())
+            .collect(),
+        objects: ir
+            .objects
+            .iter()
+            .map(|(obj, _directives)| obj.clone())
+            .collect(),
+        interfaces: ir
+            .interfaces
+            .iter()
+            .map(|(iface, _directives)| iface.clone())
+            .collect(),
         unions: ir.unions.iter().map(|u| u.federated.clone()).collect(),
-        input_objects: ir.input_objects.iter().map(|io| io.federated.clone()).collect(),
+        input_objects: ir
+            .input_objects
+            .iter()
+            .map(|io| io.federated.clone())
+            .collect(),
         subgraphs: vec![],
         directive_definitions: vec![],
         directive_definition_arguments: vec![],
@@ -104,11 +130,13 @@ fn emit_directives_and_implements_interface(ctx: &mut Context<'_>, mut ir: Compo
     }
 
     for (i, field) in ir.fields.into_iter().enumerate() {
-        ctx.out.fields[i].directives = transform_field_directives(ctx, federated::FieldId::from(i), &field.directives);
+        ctx.out.fields[i].directives =
+            transform_field_directives(ctx, federated::FieldId::from(i), &field.directives);
     }
 
     for (i, enum_value) in ir.enum_values.into_iter().enumerate() {
-        ctx.out.enum_values[i].directives = transform_enum_value_directives(ctx, &enum_value.directives);
+        ctx.out.enum_values[i].directives =
+            transform_enum_value_directives(ctx, &enum_value.directives);
     }
 
     for (i, input_value_definition) in ir.input_value_definitions.into_iter().enumerate() {
@@ -118,13 +146,15 @@ fn emit_directives_and_implements_interface(ctx: &mut Context<'_>, mut ir: Compo
 
     for (i, (_enum_definition, directives)) in ir.enum_definitions.iter_mut().enumerate() {
         if !directives.is_empty() {
-            ctx.out.enum_definitions[i].directives = transform_arbitray_type_directives(ctx, directives);
+            ctx.out.enum_definitions[i].directives =
+                transform_arbitray_type_directives(ctx, directives);
         }
     }
 
     for (i, (_scalar_definition, directives)) in ir.scalar_definitions.iter_mut().enumerate() {
         if !directives.is_empty() {
-            ctx.out.scalar_definitions[i].directives = transform_arbitray_type_directives(ctx, directives);
+            ctx.out.scalar_definitions[i].directives =
+                transform_arbitray_type_directives(ctx, directives);
         }
     }
 
@@ -135,7 +165,10 @@ fn emit_directives_and_implements_interface(ctx: &mut Context<'_>, mut ir: Compo
     emit_composed_directives_on_schema_definition(ctx);
 }
 
-fn emit_input_value_definitions(input_value_definitions: &[InputValueDefinitionIr], ctx: &mut Context<'_>) {
+fn emit_input_value_definitions(
+    input_value_definitions: &[InputValueDefinitionIr],
+    ctx: &mut Context<'_>,
+) {
     ctx.out.input_value_definitions = input_value_definitions
         .iter()
         .map(
@@ -147,9 +180,9 @@ fn emit_input_value_definitions(input_value_definitions: &[InputValueDefinitionI
                  ..
              }| {
                 let r#type = ctx.insert_field_type(*r#type);
-                let default = default
-                    .as_ref()
-                    .map(|default| ctx.insert_value_with_type(default, r#type.definition.as_enum()));
+                let default = default.as_ref().map(|default| {
+                    ctx.insert_value_with_type(default, r#type.definition.as_enum())
+                });
 
                 federated::InputValueDefinition {
                     name: *name,
@@ -197,12 +230,14 @@ fn emit_interface_after_directives(ctx: &mut Context<'_>) {
                     .subgraphs
                     .subgraphs_implementing_interface(implementee_name, implementer_name)
                 {
-                    interface.directives.push(federated::Directive::JoinImplements(
-                        federated::JoinImplementsDirective {
-                            subgraph_id: federated::SubgraphId::from(subgraph_id.idx()),
-                            interface_id: implementee,
-                        },
-                    ));
+                    interface
+                        .directives
+                        .push(federated::Directive::JoinImplements(
+                            federated::JoinImplementsDirective {
+                                subgraph_id: federated::SubgraphId::from(subgraph_id.idx()),
+                                interface_id: implementee,
+                            },
+                        ));
                 }
             }
             _ => unreachable!(),
@@ -317,10 +352,15 @@ fn attach_selection(
                                 let argument = ctx.out[field_arguments]
                                     .iter()
                                     .position(|arg| arg.name == arg_name)
-                                    .map(|idx| federated::InputValueDefinitionId::from(field_arguments_start + idx))
+                                    .map(|idx| {
+                                        federated::InputValueDefinitionId::from(
+                                            field_arguments_start + idx,
+                                        )
+                                    })
                                     .unwrap();
 
-                                let argument_enum_type = ctx.out[argument].r#type.definition.as_enum();
+                                let argument_enum_type =
+                                    ctx.out[argument].r#type.definition.as_enum();
                                 let value = ctx.insert_value_with_type(value, argument_enum_type);
 
                                 (argument, value)
@@ -355,24 +395,26 @@ fn attach_selection(
 fn emit_subgraphs(ctx: &mut Context<'_>) -> federated::EnumDefinitionId {
     let join_namespace = ctx.insert_str("join");
     let join_graph_name = ctx.insert_str("Graph");
-    let join_graph_enum_id = ctx.out.push_enum_definition(federated::EnumDefinitionRecord {
-        namespace: Some(join_namespace),
-        name: join_graph_name,
-        directives: Vec::new(),
-        description: None,
-    });
+    let join_graph_enum_id = ctx
+        .out
+        .push_enum_definition(federated::EnumDefinitionRecord {
+            namespace: Some(join_namespace),
+            name: join_graph_name,
+            directives: Vec::new(),
+            description: None,
+        });
 
     for subgraph in ctx.subgraphs.iter_subgraphs() {
         let name = ctx.insert_string(subgraph.name);
         let url = subgraph.url.map(|url| ctx.insert_string(url));
-        let join_graph_enum_value_name = ctx.insert_str(&join_graph_enum_variant_name(&ctx.subgraphs[subgraph.name]));
+        let join_graph_enum_value_name =
+            ctx.insert_str(&join_graph_enum_variant_name(&ctx.subgraphs[subgraph.name]));
         let join_graph_enum_value_id = ctx.out.push_enum_value(federated::EnumValueRecord {
             enum_id: join_graph_enum_id,
             value: join_graph_enum_value_name,
-            directives: vec![federated::Directive::JoinGraph(federated::JoinGraphDirective {
-                name,
-                url,
-            })],
+            directives: vec![federated::Directive::JoinGraph(
+                federated::JoinGraphDirective { name, url },
+            )],
             description: None,
         });
 

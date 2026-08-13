@@ -35,6 +35,9 @@ impl Subgraphs {
         Id: Copy,
         Subgraphs: Index<Id, Output = Record>,
     {
-        View { id, record: &self[id] }
+        View {
+            id,
+            record: &self[id],
+        }
     }
 }

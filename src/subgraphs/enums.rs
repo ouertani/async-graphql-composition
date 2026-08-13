@@ -33,8 +33,14 @@ impl DefinitionId {
             .map(|idx| subgraphs.at(EnumValueId::from(idx)))
     }
 
-    pub(crate) fn enum_values(self, subgraphs: &Subgraphs) -> impl Iterator<Item = View<'_, EnumValueId, EnumValue>> {
-        let start = subgraphs.enums.values.partition_point(|v| v.parent_enum_id < self);
+    pub(crate) fn enum_values(
+        self,
+        subgraphs: &Subgraphs,
+    ) -> impl Iterator<Item = View<'_, EnumValueId, EnumValue>> {
+        let start = subgraphs
+            .enums
+            .values
+            .partition_point(|v| v.parent_enum_id < self);
 
         subgraphs.enums.values[start..]
             .iter()

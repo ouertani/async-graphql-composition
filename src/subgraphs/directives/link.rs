@@ -64,9 +64,13 @@ pub(crate) fn parse_link_url(url: &str) -> Option<LinkUrl> {
 fn is_valid_version(s: &str) -> bool {
     let mut chars = s.chars();
 
-    let Some('v') = chars.next() else { return false };
+    let Some('v') = chars.next() else {
+        return false;
+    };
 
-    let Some(digit) = chars.next() else { return false };
+    let Some(digit) = chars.next() else {
+        return false;
+    };
 
     if !digit.is_ascii_digit() {
         return false;

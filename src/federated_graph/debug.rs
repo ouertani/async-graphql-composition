@@ -19,13 +19,19 @@ impl fmt::Debug for FederatedGraph {
         f.debug_struct(std::any::type_name::<Self>())
             .field(
                 "enum_definitions",
-                &DebugFn(|f| f.debug_list().entries(self.iter_enum_definitions()).finish()),
+                &DebugFn(|f| {
+                    f.debug_list()
+                        .entries(self.iter_enum_definitions())
+                        .finish()
+                }),
             )
             .field(
                 "enum_values",
                 &DebugFn(|f| {
                     f.debug_list()
-                        .entries((0..self.enum_values.len()).map(|idx| self.at(EnumValueId::from(idx))))
+                        .entries(
+                            (0..self.enum_values.len()).map(|idx| self.at(EnumValueId::from(idx))),
+                        )
                         .finish()
                 }),
             )

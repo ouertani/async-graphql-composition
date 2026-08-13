@@ -10,7 +10,10 @@ pub(super) const BUILTIN_SCALARS: &[&str] = &["ID", "String", "Int", "Float", "B
 pub(super) const INDENT: &str = "  ";
 
 /// Lets you take a routine that expects a formatter, and use it on a string.
-pub(in crate::federated_graph::render_sdl) fn with_formatter<F>(out: &mut String, action: F) -> fmt::Result
+pub(in crate::federated_graph::render_sdl) fn with_formatter<F>(
+    out: &mut String,
+    action: F,
+) -> fmt::Result
 where
     F: Fn(&mut fmt::Formatter<'_>) -> fmt::Result,
 {
@@ -28,7 +31,10 @@ where
     out.write_fmt(format_args!("{}", Helper(action)))
 }
 
-pub(crate) fn display_graphql_string_literal(string: &str, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+pub(crate) fn display_graphql_string_literal(
+    string: &str,
+    f: &mut fmt::Formatter<'_>,
+) -> fmt::Result {
     f.write_char('"')?;
     for c in string.chars() {
         match c {
@@ -70,7 +76,10 @@ impl fmt::Display for Description<'_> {
 
         writeln!(f, r#"{indentation}""""#)?;
 
-        let mut lines = description.lines().skip_while(|line| line.is_empty()).peekable();
+        let mut lines = description
+            .lines()
+            .skip_while(|line| line.is_empty())
+            .peekable();
 
         while let Some(line) = lines.next() {
             let line = line.trim();
@@ -161,7 +170,10 @@ impl Display for Arguments<'_> {
 }
 
 /// Displays a field set inside quotes
-pub(super) struct SelectionSetDisplay<'a>(pub &'a crate::federated_graph::SelectionSet, pub &'a FederatedGraph);
+pub(super) struct SelectionSetDisplay<'a>(
+    pub &'a crate::federated_graph::SelectionSet,
+    pub &'a FederatedGraph,
+);
 
 impl Display for SelectionSetDisplay<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -170,7 +182,10 @@ impl Display for SelectionSetDisplay<'_> {
     }
 }
 
-pub(super) struct BareSelectionSetDisplay<'a>(pub &'a crate::federated_graph::SelectionSet, pub &'a FederatedGraph);
+pub(super) struct BareSelectionSetDisplay<'a>(
+    pub &'a crate::federated_graph::SelectionSet,
+    pub &'a FederatedGraph,
+);
 
 impl Display for BareSelectionSetDisplay<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -270,7 +285,9 @@ pub(super) fn write_description(
     indent: &str,
     graph: &FederatedGraph,
 ) -> fmt::Result {
-    let Some(description) = description else { return Ok(()) };
+    let Some(description) = description else {
+        return Ok(());
+    };
     Display::fmt(&Description(&graph[description], indent), f)
 }
 
@@ -411,7 +428,11 @@ impl<'a, 'b> DirectiveWriter<'a, 'b> {
         })
     }
 
-    pub(crate) fn arg<'c>(mut self, name: &str, value: impl Into<AnyValue<'c>>) -> Result<Self, fmt::Error> {
+    pub(crate) fn arg<'c>(
+        mut self,
+        name: &str,
+        value: impl Into<AnyValue<'c>>,
+    ) -> Result<Self, fmt::Error> {
         if !self.paren_open {
             self.f.write_str("(")?;
             self.paren_open = true;
@@ -489,7 +510,11 @@ pub(super) fn render_field_type(field_type: &Type, graph: &FederatedGraph) -> St
     out
 }
 
-fn write_arguments(graph: &FederatedGraph, f: &mut fmt::Formatter<'_>, arguments: &[(StringId, Value)]) -> fmt::Result {
+fn write_arguments(
+    graph: &FederatedGraph,
+    f: &mut fmt::Formatter<'_>,
+    arguments: &[(StringId, Value)],
+) -> fmt::Result {
     write!(
         f,
         "{{{}}}",

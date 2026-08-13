@@ -35,7 +35,10 @@ pub(crate) fn compose_subgraphs(ctx: &mut Context<'_>) {
             return;
         };
 
-        if entity_interface::is_entity_interface(ctx.subgraphs, definitions.iter().map(|def| def.id)) {
+        if entity_interface::is_entity_interface(
+            ctx.subgraphs,
+            definitions.iter().map(|def| def.id),
+        ) {
             return entity_interface::merge_entity_interface_definitions(ctx, *first, definitions);
         }
 
@@ -43,7 +46,9 @@ pub(crate) fn compose_subgraphs(ctx: &mut Context<'_>) {
             DefinitionKind::Object => merge_object_definitions(ctx, first, definitions),
             DefinitionKind::Union => merge_union_definitions(ctx, first, definitions),
             DefinitionKind::InputObject => merge_input_object_definitions(ctx, first, definitions),
-            DefinitionKind::Interface => interface::merge_interface_definitions(ctx, first, definitions),
+            DefinitionKind::Interface => {
+                interface::merge_interface_definitions(ctx, first, definitions)
+            }
             DefinitionKind::Scalar => scalar::merge_scalar_definitions(*first, definitions, ctx),
             DefinitionKind::Enum => enums::merge_enum_definitions(first, definitions, ctx),
         }
@@ -53,7 +58,11 @@ pub(crate) fn compose_subgraphs(ctx: &mut Context<'_>) {
     directive_definitions::compose_directive_definitions(ctx);
 }
 
-fn merge_object_definitions<'a>(ctx: &mut Context<'a>, first: &DefinitionView<'a>, definitions: &[DefinitionView<'a>]) {
+fn merge_object_definitions<'a>(
+    ctx: &mut Context<'a>,
+    first: &DefinitionView<'a>,
+    definitions: &[DefinitionView<'a>],
+) {
     let is_shareable = definitions
         .iter()
         .any(|definition| definition.directives.shareable(ctx.subgraphs));
@@ -66,7 +75,8 @@ fn merge_object_definitions<'a>(ctx: &mut Context<'a>, first: &DefinitionView<'a
         let second_kind = incompatible.kind;
         let name = ctx.subgraphs[first.name].as_ref();
         let first_subgraph = ctx.subgraphs[ctx.subgraphs.at(first.subgraph_id).name].as_ref();
-        let second_subgraph = ctx.subgraphs[ctx.subgraphs.at(incompatible.subgraph_id).name].as_ref();
+        let second_subgraph =
+            ctx.subgraphs[ctx.subgraphs.at(incompatible.subgraph_id).name].as_ref();
         ctx.diagnostics.push_composite_schemas_pre_merge_validation_error(format!(
             "Cannot merge {first_kind:?} with {second_kind:?} (`{name}` in `{first_subgraph}` and `{second_subgraph}`)",
         ), CompositeSchemasPreMergeValidationErrorCode::TypeKindMismatch);
@@ -79,7 +89,8 @@ fn merge_object_definitions<'a>(ctx: &mut Context<'a>, first: &DefinitionView<'a
         .iter()
         .find_map(|def| def.description)
         .map(|desc| ctx.subgraphs[desc].as_ref());
-    let mut directives = collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
+    let mut directives =
+        collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
 
     if is_entity {
         directives.extend(
@@ -88,7 +99,9 @@ fn merge_object_definitions<'a>(ctx: &mut Context<'a>, first: &DefinitionView<'a
                 .flat_map(|def| def.id.keys(ctx.subgraphs))
                 .map(|key| {
                     ir::Directive::JoinType(ir::JoinTypeDirective {
-                        subgraph_id: federated::SubgraphId::from(ctx.subgraphs.at(key.definition_id).subgraph_id.idx()),
+                        subgraph_id: federated::SubgraphId::from(
+                            ctx.subgraphs.at(key.definition_id).subgraph_id.idx(),
+                        ),
                         key: Some(key.id),
                         is_interface_object: false,
                     })
@@ -110,17 +123,26 @@ fn merge_object_definitions<'a>(ctx: &mut Context<'a>, first: &DefinitionView<'a
     }
 }
 
-fn validate_consistent_entityness(ctx: &mut Context<'_>, definitions: &[DefinitionView<'_>]) -> bool {
-    let is_entity = definitions.iter().any(|def| def.id.is_entity(ctx.subgraphs));
+fn validate_consistent_entityness(
+    ctx: &mut Context<'_>,
+    definitions: &[DefinitionView<'_>],
+) -> bool {
+    let is_entity = definitions
+        .iter()
+        .any(|def| def.id.is_entity(ctx.subgraphs));
 
     if !is_entity {
         return false;
     }
 
-    if definitions
-        .iter()
-        .all(|def| def.id.is_entity(ctx.subgraphs) || ctx.subgraphs.at(def.subgraph_id).federation_spec.is_apollo_v1())
-    {
+    if definitions.iter().all(|def| {
+        def.id.is_entity(ctx.subgraphs)
+            || ctx
+                .subgraphs
+                .at(def.subgraph_id)
+                .federation_spec
+                .is_apollo_v1()
+    }) {
         return true;
     }
 
@@ -168,13 +190,16 @@ fn merge_union_definitions(
         .iter()
         .find_map(|def| def.description)
         .map(|desc| ctx.subgraphs[desc].as_ref());
-    let mut directives = collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
+    let mut directives =
+        collect_composed_directives(definitions.iter().map(|def| def.directives), ctx);
 
     for member in definitions
         .iter()
         .flat_map(|def| ctx.subgraphs.iter_union_members(def.id))
     {
-        directives.push(ir::Directive::JoinUnionMember(ir::JoinUnionMemberDirective { member }));
+        directives.push(ir::Directive::JoinUnionMember(
+            ir::JoinUnionMemberDirective { member },
+        ));
 
         let member_name = ctx.insert_string(ctx.subgraphs.at(member).name);
         ctx.insert_union_member(union_name, member_name);

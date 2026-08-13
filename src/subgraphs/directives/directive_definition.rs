@@ -63,7 +63,9 @@ impl Value {
                 let DisplayImpl(value, subgraphs) = self;
 
                 match value {
-                    Value::String(string_id) => display_graphql_string_literal(&subgraphs[*string_id], f),
+                    Value::String(string_id) => {
+                        display_graphql_string_literal(&subgraphs[*string_id], f)
+                    }
                     Value::Int(int) => Display::fmt(int, f),
                     Value::Float(float) => Display::fmt(float, f),
                     Value::Boolean(b) => Display::fmt(b, f),

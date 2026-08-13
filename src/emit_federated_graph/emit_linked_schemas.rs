@@ -21,6 +21,8 @@ pub(crate) fn emit_linked_schemas(ctx: &mut Context<'_>) {
         imports.sort();
         imports.dedup();
 
-        ctx.out.linked_schemas.push(federated::LinkDirective { url, imports });
+        ctx.out
+            .linked_schemas
+            .push(federated::LinkDirective { url, imports });
     }
 }

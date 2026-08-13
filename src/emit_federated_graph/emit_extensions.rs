@@ -10,12 +10,14 @@ pub(super) fn emit_extensions(ctx: &mut Context<'_>, ir: &CompositionIr) {
     let namespace = ctx.insert_str("extension");
     let name = ctx.insert_str("Link");
 
-    let extension_link_enum_id = ctx.out.push_enum_definition(federated::EnumDefinitionRecord {
-        namespace: Some(namespace),
-        name,
-        directives: vec![],
-        description: None,
-    });
+    let extension_link_enum_id = ctx
+        .out
+        .push_enum_definition(federated::EnumDefinitionRecord {
+            namespace: Some(namespace),
+            name,
+            directives: vec![],
+            description: None,
+        });
 
     for extension in extensions_from_subgraphs {
         if !ir.used_extensions[usize::from(extension.id)] {
@@ -36,21 +38,25 @@ pub(super) fn emit_extensions(ctx: &mut Context<'_>, ir: &CompositionIr) {
         let value = ctx.insert_str(&value);
 
         let schema_directives: Vec<federated::ExtensionLinkSchemaDirective> =
-            iter_directives_from_extension(extension.id, ctx.subgraphs, &ir.linked_schema_to_extension)
-                .map(|(subgraph_id, directive)| {
-                    let arguments = directive
-                        .arguments
-                        .iter()
-                        .map(|(name, value)| (ctx.insert_string(*name), ctx.insert_value(value)))
-                        .collect();
+            iter_directives_from_extension(
+                extension.id,
+                ctx.subgraphs,
+                &ir.linked_schema_to_extension,
+            )
+            .map(|(subgraph_id, directive)| {
+                let arguments = directive
+                    .arguments
+                    .iter()
+                    .map(|(name, value)| (ctx.insert_string(*name), ctx.insert_value(value)))
+                    .collect();
 
-                    federated::ExtensionLinkSchemaDirective {
-                        subgraph_id: subgraph_id.idx().into(),
-                        name: ctx.insert_string(directive.name),
-                        arguments: Some(arguments),
-                    }
-                })
-                .collect();
+                federated::ExtensionLinkSchemaDirective {
+                    subgraph_id: subgraph_id.idx().into(),
+                    name: ctx.insert_string(directive.name),
+                    arguments: Some(arguments),
+                }
+            })
+            .collect();
 
         let enum_value_id = ctx.out.push_enum_value(federated::EnumValueRecord {
             enum_id: extension_link_enum_id,
@@ -83,7 +89,9 @@ fn iter_directives_from_extension<'a>(
                 return false;
             };
 
-            let Ok(idx) = linked_schema_to_extension.binary_search_by_key(&linked_schema_id, |(id, _)| *id) else {
+            let Ok(idx) =
+                linked_schema_to_extension.binary_search_by_key(&linked_schema_id, |(id, _)| *id)
+            else {
                 return false;
             };
 

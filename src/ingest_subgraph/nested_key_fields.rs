@@ -4,25 +4,40 @@ use crate::subgraphs::*;
 /// See [crate::subgraphs::Keys::nested_key_fields].
 pub(super) fn ingest_nested_key_fields(ctx: &mut Context<'_>) {
     let subgraph_id = ctx.subgraph_id;
-    ctx.subgraphs.with_nested_key_fields(|subgraphs, nested_key_fields| {
-        for definition in subgraph_id.definitions(subgraphs) {
-            for key in definition.id.keys(subgraphs) {
-                for selection in &key.selection_set {
-                    let Selection::Field(field) = selection else { continue };
+    ctx.subgraphs
+        .with_nested_key_fields(|subgraphs, nested_key_fields| {
+            for definition in subgraph_id.definitions(subgraphs) {
+                for key in definition.id.keys(subgraphs) {
+                    for selection in &key.selection_set {
+                        let Selection::Field(field) = selection else {
+                            continue;
+                        };
 
-                    let Some(field_type) = definition.id.field_by_name(subgraphs, field.field).and_then(|field| {
-                        subgraphs.definition_by_name_id(field.r#type.definition_name_id, subgraph_id)
-                    }) else {
-                        continue;
-                    };
+                        let Some(field_type) = definition
+                            .id
+                            .field_by_name(subgraphs, field.field)
+                            .and_then(|field| {
+                                subgraphs.definition_by_name_id(
+                                    field.r#type.definition_name_id,
+                                    subgraph_id,
+                                )
+                            })
+                        else {
+                            continue;
+                        };
 
-                    for subselection_field in &field.subselection {
-                        ingest_nested_key_fields_rec(subgraphs, field_type, subselection_field, nested_key_fields);
+                        for subselection_field in &field.subselection {
+                            ingest_nested_key_fields_rec(
+                                subgraphs,
+                                field_type,
+                                subselection_field,
+                                nested_key_fields,
+                            );
+                        }
                     }
                 }
             }
-        }
-    });
+        });
 }
 
 fn ingest_nested_key_fields_rec(
@@ -59,6 +74,11 @@ fn ingest_nested_key_fields_rec(
     };
 
     for subselection in subselection {
-        ingest_nested_key_fields_rec(subgraphs, selection_field_type, subselection, nested_key_fields);
+        ingest_nested_key_fields_rec(
+            subgraphs,
+            selection_field_type,
+            subselection,
+            nested_key_fields,
+        );
     }
 }

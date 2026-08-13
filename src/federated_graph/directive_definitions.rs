@@ -1,6 +1,7 @@
 use super::*;
 
-pub type DirectiveDefinition<'a> = super::view::ViewNested<'a, DirectiveDefinitionId, DirectiveDefinitionRecord>;
+pub type DirectiveDefinition<'a> =
+    super::view::ViewNested<'a, DirectiveDefinitionId, DirectiveDefinitionRecord>;
 
 #[derive(Debug, Clone)]
 pub struct DirectiveDefinitionRecord {
@@ -17,13 +18,18 @@ pub struct DirectiveDefinitionArgument {
 }
 
 impl FederatedGraph {
-    pub fn iter_directive_definitions(&self) -> impl ExactSizeIterator<Item = DirectiveDefinition<'_>> {
+    pub fn iter_directive_definitions(
+        &self,
+    ) -> impl ExactSizeIterator<Item = DirectiveDefinition<'_>> {
         self.directive_definitions
             .iter()
             .enumerate()
             .map(move |(idx, record)| DirectiveDefinition {
                 graph: self,
-                view: View { id: idx.into(), record },
+                view: View {
+                    id: idx.into(),
+                    record,
+                },
             })
     }
 
@@ -32,10 +38,11 @@ impl FederatedGraph {
         directive_definition_id: DirectiveDefinitionId,
         argument: InputValueDefinition,
     ) {
-        self.directive_definition_arguments.push(DirectiveDefinitionArgument {
-            directive_definition_id,
-            input_value_definition: argument,
-        })
+        self.directive_definition_arguments
+            .push(DirectiveDefinitionArgument {
+                directive_definition_id,
+                input_value_definition: argument,
+            })
     }
 
     pub fn push_directive_definition(

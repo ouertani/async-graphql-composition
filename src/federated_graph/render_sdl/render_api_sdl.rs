@@ -1,7 +1,10 @@
 mod visibility;
 
 use self::visibility::*;
-use super::{directive::write_directive, directive_definition::display_directive_definitions, display_utils::*};
+use super::{
+    directive::write_directive, directive_definition::display_directive_definitions,
+    display_utils::*,
+};
 use crate::{FederatedGraph, federated_graph::*};
 use std::fmt::{self, Write as _};
 
@@ -33,7 +36,12 @@ impl fmt::Display for Renderer<'_> {
             }
         };
 
-        display_directive_definitions(|def| def.namespace.is_none(), public_directives_filter, graph, f)?;
+        display_directive_definitions(
+            |def| def.namespace.is_none(),
+            public_directives_filter,
+            graph,
+            f,
+        )?;
 
         for r#enum in graph.iter_enum_definitions() {
             if is_inaccessible(&r#enum.directives) || r#enum.namespace.is_some() {

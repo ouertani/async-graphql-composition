@@ -31,7 +31,12 @@ pub(super) fn validate_selections(ctx: &mut ValidateContext<'_>, field: subgraph
         );
     }
 
-    for selection in field.directives.provides(ctx.subgraphs).into_iter().flatten() {
+    for selection in field
+        .directives
+        .provides(ctx.subgraphs)
+        .into_iter()
+        .flatten()
+    {
         let directive_path = || {
             format!(
                 "{}.{}",
@@ -40,9 +45,10 @@ pub(super) fn validate_selections(ctx: &mut ValidateContext<'_>, field: subgraph
         };
 
         let parent_definition = ctx.subgraphs.at(field.parent_definition_id);
-        let referenced_definition = ctx
-            .subgraphs
-            .definition_by_name_id(field.r#type.definition_name_id, parent_definition.subgraph_id);
+        let referenced_definition = ctx.subgraphs.definition_by_name_id(
+            field.r#type.definition_name_id,
+            parent_definition.subgraph_id,
+        );
 
         let Some(field_type) = referenced_definition else {
             ctx.diagnostics.push_fatal(format!(
@@ -55,7 +61,14 @@ pub(super) fn validate_selections(ctx: &mut ValidateContext<'_>, field: subgraph
         validate_selection_in_provides(ctx, selection, &directive_path, subgraph_name);
 
         let field_type = ctx.subgraphs.at(field_type);
-        validate_selection(ctx, selection, field_type, &directive_path, "provides", subgraph_name);
+        validate_selection(
+            ctx,
+            selection,
+            field_type,
+            &directive_path,
+            "provides",
+            subgraph_name,
+        );
     }
 }
 
@@ -126,7 +139,10 @@ fn validate_selection(
             subselection,
             has_directives: _,
         } => {
-            let Some(on) = ctx.subgraphs.definition_by_name_id(*on, on_definition.subgraph_id) else {
+            let Some(on) = ctx
+                .subgraphs
+                .definition_by_name_id(*on, on_definition.subgraph_id)
+            else {
                 let directive_path = directive_path();
                 let on = &ctx.subgraphs[*on];
                 ctx.diagnostics.push_fatal(format!(
@@ -174,7 +190,10 @@ fn validate_field_selection(
         return;
     }
     // The selected field must exist.
-    let Some(field) = on_definition.id.field_by_name(ctx.subgraphs, selection.field) else {
+    let Some(field) = on_definition
+        .id
+        .field_by_name(ctx.subgraphs, selection.field)
+    else {
         return ctx.diagnostics.push_fatal(format!(
             "[{subgraph_name}] Error in @{directive_name} at {directive_path}: the {field_in_selection} field does not exist on {definition_name}",
             field_in_selection = ctx.subgraphs[selection.field],
@@ -188,7 +207,11 @@ fn validate_field_selection(
         .filter(|arg| arg.r#type.is_required() && arg.default_value.is_none())
     {
         let arg_name = required_argument.name;
-        if selection.arguments.iter().all(|(name, _)| *name != arg_name) {
+        if selection
+            .arguments
+            .iter()
+            .all(|(name, _)| *name != arg_name)
+        {
             ctx.diagnostics.push_fatal(format!(
                 "[{subgraph_name}] Error in @{directive_name} on {directive_path}: the {field_name}.{arg_name} argument is required but not provided.",
                 field_name = ctx.subgraphs[field.name],
@@ -210,7 +233,12 @@ fn validate_field_selection(
             ));
         };
 
-        if !argument_type_matches(ctx, on_definition.subgraph_id, &argument.r#type, argument_value) {
+        if !argument_type_matches(
+            ctx,
+            on_definition.subgraph_id,
+            &argument.r#type,
+            argument_value,
+        ) {
             return ctx.diagnostics.push_fatal(format!(
                 "[{subgraph_name}] Error in @{directive_name} on {directive_path}: the {field_in_selection}.{argument_name} argument does not not match the expected type ({expected_type})",
                 argument_name = ctx.subgraphs[*argument_name],
@@ -263,7 +291,9 @@ fn argument_type_matches(
                 return false;
             };
 
-            enum_type.enum_value_by_name(ctx.subgraphs, *value).is_some()
+            enum_type
+                .enum_value_by_name(ctx.subgraphs, *value)
+                .is_some()
         }
         subgraphs::Value::Object(fields) => {
             let Some(input_object_type) = ctx
@@ -274,7 +304,8 @@ fn argument_type_matches(
             };
 
             fields.iter().all(|(field_name, field_value)| {
-                let Some(inner_field) = input_object_type.field_by_name(ctx.subgraphs, *field_name) else {
+                let Some(inner_field) = input_object_type.field_by_name(ctx.subgraphs, *field_name)
+                else {
                     return false;
                 };
 
@@ -300,7 +331,14 @@ pub(crate) fn validate_keys(ctx: &mut ValidateContext<'_>) {
         let subgraph_name = &ctx.subgraphs[subgraph.name];
 
         for selection in &key.selection_set {
-            validate_selection(ctx, selection, parent_definition, &directive_path, "key", subgraph_name)
+            validate_selection(
+                ctx,
+                selection,
+                parent_definition,
+                &directive_path,
+                "key",
+                subgraph_name,
+            )
         }
     }
 }

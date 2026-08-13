@@ -1,30 +1,29 @@
-use cynic_parser::values::ConstValue as ParserValue;
-
 pub(super) trait IntoJson {
     fn into_json(self) -> Option<serde_json::Value>;
 }
 
-impl IntoJson for cynic_parser::values::ConstValue<'_> {
+impl IntoJson for async_graphql_value::ConstValue {
     fn into_json(self) -> Option<serde_json::Value> {
+        use async_graphql_value::ConstValue as Cv;
         use serde_json::Value;
 
         Some(match self {
-            ParserValue::Int(i) => Value::Number(i.as_i64().into()),
-            ParserValue::Float(i) => Value::Number(serde_json::Number::from_f64(i.value()).unwrap()),
-            ParserValue::String(s) => Value::String(s.value().to_owned()),
-            ParserValue::Boolean(b) => Value::Bool(b.value()),
-            ParserValue::Null(_) => Value::Null,
-            ParserValue::Enum(_enm) => return None,
-            ParserValue::List(list) => Value::Array(
-                list.items()
+            Cv::Null => Value::Null,
+            Cv::Number(n) => Value::Number(serde_json::Number::from_f64(n.as_f64()).unwrap()),
+            Cv::String(s) => Value::String(s.to_string()),
+            Cv::Boolean(b) => Value::Bool(b),
+            Cv::Enum(e) => Value::String(e.to_string()),
+            Cv::List(list) => Value::Array(
+                list.into_iter()
                     .map(|value| value.into_json())
                     .collect::<Option<Vec<_>>>()?,
             ),
-            ParserValue::Object(obj) => Value::Object(
-                obj.fields()
-                    .map(|field| Some((field.name().to_owned(), field.value().into_json()?)))
+            Cv::Object(obj) => Value::Object(
+                obj.into_iter()
+                    .map(|(k, v)| Some((k.to_string(), v.into_json()?)))
                     .collect::<Option<serde_json::Map<_, _>>>()?,
             ),
+            Cv::Binary(b) => Value::String(String::from_utf8(b.to_vec()).ok()?),
         })
     }
 }

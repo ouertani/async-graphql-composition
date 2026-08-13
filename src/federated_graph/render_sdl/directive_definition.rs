@@ -49,7 +49,9 @@ fn display_directive_definition(
     graph: &FederatedGraph,
     f: &mut fmt::Formatter<'_>,
 ) -> fmt::Result {
-    let namespace = directive_definition.namespace.map(|namespace| &graph[namespace]);
+    let namespace = directive_definition
+        .namespace
+        .map(|namespace| &graph[namespace]);
 
     f.write_str("directive @")?;
 
@@ -66,7 +68,12 @@ fn display_directive_definition(
         let mut arguments = arguments.iter().peekable();
 
         while let Some(argument) = arguments.next() {
-            display_input_value_definition(&argument.input_value_definition, graph, directives_filter, f)?;
+            display_input_value_definition(
+                &argument.input_value_definition,
+                graph,
+                directives_filter,
+                f,
+            )?;
 
             if arguments.peek().is_some() {
                 f.write_str(", ")?;

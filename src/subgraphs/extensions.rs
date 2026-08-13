@@ -13,7 +13,10 @@ impl Subgraphs {
         self.extensions
             .iter()
             .enumerate()
-            .map(|(idx, record)| View { id: idx.into(), record })
+            .map(|(idx, record)| View {
+                id: idx.into(),
+                record,
+            })
     }
 
     pub(crate) fn push_extension(&mut self, extension: ExtensionRecord) {

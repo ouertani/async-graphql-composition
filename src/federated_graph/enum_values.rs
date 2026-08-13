@@ -5,7 +5,10 @@ pub type EnumValue<'a> = ViewNested<'a, EnumValueId, EnumValueRecord>;
 impl std::fmt::Debug for EnumValue<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("EnumValueDefinition")
-            .field("enum", &self.then(|v| v.enum_id).then(|enm| enm.name).as_str())
+            .field(
+                "enum",
+                &self.then(|v| v.enum_id).then(|enm| enm.name).as_str(),
+            )
             .field("value", &self.then(|v| v.value).as_str())
             .finish_non_exhaustive()
     }
@@ -29,16 +32,31 @@ impl FederatedGraph {
         (start.id(), values.count() + 1)
     }
 
-    pub fn find_enum_value_by_name(&self, enum_id: EnumDefinitionId, name: &str) -> Option<EnumValue<'_>> {
-        self.iter_enum_values(enum_id).find(|value| self[value.value] == name)
+    pub fn find_enum_value_by_name(
+        &self,
+        enum_id: EnumDefinitionId,
+        name: &str,
+    ) -> Option<EnumValue<'_>> {
+        self.iter_enum_values(enum_id)
+            .find(|value| self[value.value] == name)
     }
 
-    pub fn find_enum_value_by_name_id(&self, enum_id: EnumDefinitionId, name_id: StringId) -> Option<EnumValue<'_>> {
-        self.iter_enum_values(enum_id).find(|value| value.value == name_id)
+    pub fn find_enum_value_by_name_id(
+        &self,
+        enum_id: EnumDefinitionId,
+        name_id: StringId,
+    ) -> Option<EnumValue<'_>> {
+        self.iter_enum_values(enum_id)
+            .find(|value| value.value == name_id)
     }
 
-    pub fn iter_enum_values(&self, enum_id: EnumDefinitionId) -> impl Iterator<Item = EnumValue<'_>> + Clone {
-        let start = self.enum_values.partition_point(|value| value.enum_id < enum_id);
+    pub fn iter_enum_values(
+        &self,
+        enum_id: EnumDefinitionId,
+    ) -> impl Iterator<Item = EnumValue<'_>> + Clone {
+        let start = self
+            .enum_values
+            .partition_point(|value| value.enum_id < enum_id);
         self.enum_values[start..]
             .iter()
             .enumerate()

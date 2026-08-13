@@ -3,14 +3,16 @@ use super::*;
 pub(super) fn ingest_enum_values(
     ctx: &mut Context<'_>,
     parent_enum_id: DefinitionId,
-    enum_type: ast::EnumDefinition<'_>,
+    enum_def: &ast::EnumType,
 ) {
-    for value in enum_type.values() {
-        let name = ctx.subgraphs.strings.intern(value.value());
+    for value in &enum_def.values {
+        let name = ctx.subgraphs.strings.intern(&*value.node.value.node);
         let directives = ctx.subgraphs.new_directive_site();
         let description = value
-            .description()
-            .map(|description| ctx.subgraphs.strings.intern(description.to_cow()));
+            .node
+            .description
+            .as_ref()
+            .map(|d| ctx.subgraphs.strings.intern(&*d.node));
 
         ctx.subgraphs.push_enum_value(subgraphs::EnumValue {
             parent_enum_id,
@@ -19,8 +21,10 @@ pub(super) fn ingest_enum_values(
             directives,
         });
 
-        directives::ingest_directives(ctx, directives, value.directives(), |subgraphs| {
-            subgraphs[subgraphs.at(parent_enum_id).name].as_ref().to_owned()
+        directives::ingest_directives(ctx, directives, &value.node.directives, |subgraphs| {
+            subgraphs[subgraphs.at(parent_enum_id).name]
+                .as_ref()
+                .to_owned()
         });
     }
 }

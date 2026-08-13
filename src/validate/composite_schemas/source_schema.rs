@@ -15,24 +15,34 @@ pub(crate) fn query_root_type_inaccessible(ctx: &mut ValidateContext<'_>) {
         }
 
         let subgraph_name = &ctx.subgraphs[subgraph.name];
-        ctx.diagnostics.push_composite_schemas_source_schema_validation_error(
-            subgraph_name,
-            format_args!("The query root type cannot be inaccessible"),
-            CompositeSchemasSourceSchemaValidationErrorCode::QueryRootTypeInaccessible,
-        );
+        ctx.diagnostics
+            .push_composite_schemas_source_schema_validation_error(
+                subgraph_name,
+                format_args!("The query root type cannot be inaccessible"),
+                CompositeSchemasSourceSchemaValidationErrorCode::QueryRootTypeInaccessible,
+            );
     }
 }
 
 /// https://graphql.github.io/composite-schemas-spec/draft/#sec-Lookup-Returns-Non-Nullable-Type
-pub(crate) fn lookup_returns_non_nullable_type(ctx: &mut ValidateContext<'_>, field: subgraphs::FieldView<'_>) {
+pub(crate) fn lookup_returns_non_nullable_type(
+    ctx: &mut ValidateContext<'_>,
+    field: subgraphs::FieldView<'_>,
+) {
     if field.r#type.is_required()
         && field
             .directives
             .iter_ir_directives(ctx.subgraphs)
-            .any(|directive| matches!(directive, crate::composition_ir::Directive::CompositeLookup(_)))
+            .any(|directive| {
+                matches!(
+                    directive,
+                    crate::composition_ir::Directive::CompositeLookup(_)
+                )
+            })
     {
         let parent_definition = ctx.subgraphs.at(field.parent_definition_id);
-        let source_schema_name = ctx.subgraphs[ctx.subgraphs.at(parent_definition.subgraph_id).name].as_ref();
+        let source_schema_name =
+            ctx.subgraphs[ctx.subgraphs.at(parent_definition.subgraph_id).name].as_ref();
         let parent_definition_name = ctx.subgraphs[parent_definition.name].as_ref();
         let field_name = ctx.subgraphs[field.name].as_ref();
 
@@ -40,11 +50,12 @@ pub(crate) fn lookup_returns_non_nullable_type(ctx: &mut ValidateContext<'_>, fi
             "The \"{parent_definition_name}.{field_name}\" lookup field is required, but fields annotated with @lookup should be nullable.",
         );
 
-        ctx.diagnostics.push_composite_schemas_source_schema_validation_error(
-            source_schema_name,
-            message,
-            CompositeSchemasSourceSchemaValidationErrorCode::LookupReturnsNonNullableType,
-        );
+        ctx.diagnostics
+            .push_composite_schemas_source_schema_validation_error(
+                source_schema_name,
+                message,
+                CompositeSchemasSourceSchemaValidationErrorCode::LookupReturnsNonNullableType,
+            );
     }
 }
 

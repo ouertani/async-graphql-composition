@@ -10,9 +10,11 @@ pub(super) struct Context<'a> {
     pub(super) out: &'a mut federated::FederatedGraph,
     pub(super) subgraphs: &'a subgraphs::Subgraphs,
     pub(super) field_types_map: FieldTypesMap,
-    pub(super) selection_map: HashMap<(federated::Definition, subgraphs::StringId), federated::FieldId>,
+    pub(super) selection_map:
+        HashMap<(federated::Definition, subgraphs::StringId), federated::FieldId>,
     pub(super) definitions: HashMap<federated::StringId, federated::Definition>,
-    pub(super) composed_directive_linked_schemas: Vec<(subgraphs::LinkedSchemaId, federated::StringId)>,
+    pub(super) composed_directive_linked_schemas:
+        Vec<(subgraphs::LinkedSchemaId, federated::StringId)>,
 
     pub(super) used_directives: UsedDirectives,
 
@@ -39,12 +41,17 @@ impl<'a> Context<'a> {
         }
     }
 
-    pub(crate) fn convert_extension_id(&self, extension_id: subgraphs::ExtensionId) -> federated::ExtensionId {
+    pub(crate) fn convert_extension_id(
+        &self,
+        extension_id: subgraphs::ExtensionId,
+    ) -> federated::ExtensionId {
         assert!(
             self.used_extensions[usize::from(extension_id)],
             "Unused extensions used in FederatedGraph?"
         );
-        let offset = self.used_extensions.count_zeroes(..usize::from(extension_id));
+        let offset = self
+            .used_extensions
+            .count_zeroes(..usize::from(extension_id));
         federated::ExtensionId::from(usize::from(extension_id) - offset)
     }
 
@@ -82,7 +89,8 @@ impl<'a> Context<'a> {
             subgraphs::Value::Boolean(value) => federated::Value::Boolean(*value),
             subgraphs::Value::Enum(value) => {
                 let value_name = self.insert_string(*value);
-                let enum_value = enum_type.and_then(|enum_id| self.out.find_enum_value_by_name_id(enum_id, value_name));
+                let enum_value = enum_type
+                    .and_then(|enum_id| self.out.find_enum_value_by_name_id(enum_id, value_name));
 
                 if let Some(enum_value) = enum_value {
                     federated::Value::EnumValue(enum_value.id())
@@ -93,7 +101,12 @@ impl<'a> Context<'a> {
             subgraphs::Value::Object(value) => federated::Value::Object(
                 value
                     .iter()
-                    .map(|(k, v)| (self.insert_string(*k), self.insert_value_with_type(v, enum_type)))
+                    .map(|(k, v)| {
+                        (
+                            self.insert_string(*k),
+                            self.insert_value_with_type(v, enum_type),
+                        )
+                    })
                     .collect(),
             ),
             subgraphs::Value::List(value) => federated::Value::List(

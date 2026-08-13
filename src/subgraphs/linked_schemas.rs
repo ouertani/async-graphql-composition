@@ -57,11 +57,21 @@ impl Subgraphs {
             .schemas
             .iter()
             .enumerate()
-            .map(|(idx, record)| View { id: idx.into(), record })
+            .map(|(idx, record)| View {
+                id: idx.into(),
+                record,
+            })
     }
 
-    pub(crate) fn get_linked_schema(&self, subgraph_id: SubgraphId, namespace: StringId) -> Option<LinkedSchemaId> {
-        self.linked_schemas.namespaces.get(&(subgraph_id, namespace)).copied()
+    pub(crate) fn get_linked_schema(
+        &self,
+        subgraph_id: SubgraphId,
+        namespace: StringId,
+    ) -> Option<LinkedSchemaId> {
+        self.linked_schemas
+            .namespaces
+            .get(&(subgraph_id, namespace))
+            .copied()
     }
 
     pub(crate) fn get_imported_definition(
@@ -91,7 +101,10 @@ impl Subgraphs {
         id
     }
 
-    pub(crate) fn push_linked_schema(&mut self, linked_schema: LinkedSchemaRecord) -> LinkedSchemaId {
+    pub(crate) fn push_linked_schema(
+        &mut self,
+        linked_schema: LinkedSchemaRecord,
+    ) -> LinkedSchemaId {
         let id = LinkedSchemaId::from(self.linked_schemas.schemas.len());
 
         if let Some(namespace) = linked_schema.namespace() {

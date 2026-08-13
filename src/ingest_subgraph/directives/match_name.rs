@@ -30,12 +30,19 @@ pub(in crate::ingest_subgraph) fn match_directive_name(
         })
         .unwrap_or((None, directive_name));
 
-    let linked_schema_id =
-        namespace.and_then(|namespace_str| ctx.subgraphs.get_linked_schema(ctx.subgraph_id, namespace_str));
+    let linked_schema_id = namespace.and_then(|namespace_str| {
+        ctx.subgraphs
+            .get_linked_schema(ctx.subgraph_id, namespace_str)
+    });
 
     let directive_name_id = ctx.subgraphs.strings.intern(directive_name);
 
-    let matched = match match_directive_name_inner(ctx, directive_name_id, linked_schema_id, directive_name) {
+    let matched = match match_directive_name_inner(
+        ctx,
+        directive_name_id,
+        linked_schema_id,
+        directive_name,
+    ) {
         DirectiveNameMatch::NoMatch => {
             if let Some(definition) = ctx
                 .subgraph_id
@@ -67,10 +74,12 @@ fn match_directive_name_inner(
             LinkedSchemaType::FederationSpec(FederationSpec::CompositeSchemas) => {
                 match_composite_schemas_directive_by_original_name(directive_name)
             }
-            LinkedSchemaType::FederationSpec(FederationSpec::ApolloV1) => DirectiveNameMatch::Qualified {
-                linked_schema_id,
-                directive_unqualified_name: directive_name_id,
-            },
+            LinkedSchemaType::FederationSpec(FederationSpec::ApolloV1) => {
+                DirectiveNameMatch::Qualified {
+                    linked_schema_id,
+                    directive_unqualified_name: directive_name_id,
+                }
+            }
             LinkedSchemaType::Other => DirectiveNameMatch::Qualified {
                 linked_schema_id,
                 directive_unqualified_name: directive_name_id,
@@ -87,12 +96,20 @@ fn match_directive_name_inner(
         let linked_schema = ctx.subgraphs.at(imported_definition.linked_schema_id);
 
         match linked_schema.linked_schema_type {
-            LinkedSchemaType::FederationSpec(FederationSpec::ApolloV2 | FederationSpec::ApolloV1) => {
-                let original_name = &ctx.subgraphs.strings.resolve(imported_definition.original_name);
+            LinkedSchemaType::FederationSpec(
+                FederationSpec::ApolloV2 | FederationSpec::ApolloV1,
+            ) => {
+                let original_name = &ctx
+                    .subgraphs
+                    .strings
+                    .resolve(imported_definition.original_name);
                 return match_federation_directive_by_original_name(original_name);
             }
             LinkedSchemaType::FederationSpec(FederationSpec::CompositeSchemas) => {
-                let original_name = &ctx.subgraphs.strings.resolve(imported_definition.original_name);
+                let original_name = &ctx
+                    .subgraphs
+                    .strings
+                    .resolve(imported_definition.original_name);
                 return match_composite_schemas_directive_by_original_name(original_name);
             }
             LinkedSchemaType::Other => {
@@ -114,7 +131,11 @@ fn match_directive_name_inner(
         _ => (),
     }
 
-    let federation_schema_has_been_linked = ctx.subgraphs.at(ctx.subgraph_id).federation_spec.is_apollo_v2();
+    let federation_schema_has_been_linked = ctx
+        .subgraphs
+        .at(ctx.subgraph_id)
+        .federation_spec
+        .is_apollo_v2();
     let is_virtual_subgraph = ctx.subgraphs.at(ctx.subgraph_id).is_virtual();
 
     // We auto-import federation directives only in cases where the federation spec hasn't been `@link`ed, to match federation v1 behaviour, or when the subgraph is virtual, because there is no legacy use case there, these are a new Grafbase feature.

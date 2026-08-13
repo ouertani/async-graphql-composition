@@ -1,6 +1,7 @@
 use super::{Directive, FederatedGraph, ScalarDefinitionId, StringId};
 
-pub type ScalarDefinition<'a> = super::view::ViewNested<'a, ScalarDefinitionId, ScalarDefinitionRecord>;
+pub type ScalarDefinition<'a> =
+    super::view::ViewNested<'a, ScalarDefinitionId, ScalarDefinitionRecord>;
 
 impl std::fmt::Debug for ScalarDefinition<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -19,7 +20,10 @@ pub struct ScalarDefinitionRecord {
 }
 
 impl FederatedGraph {
-    pub fn push_scalar_definition(&mut self, scalar_definition: ScalarDefinitionRecord) -> ScalarDefinitionId {
+    pub fn push_scalar_definition(
+        &mut self,
+        scalar_definition: ScalarDefinitionRecord,
+    ) -> ScalarDefinitionId {
         let id = self.scalar_definitions.len().into();
         self.scalar_definitions.push(scalar_definition);
         id
