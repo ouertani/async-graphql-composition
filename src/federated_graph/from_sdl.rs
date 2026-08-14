@@ -219,10 +219,7 @@ impl<'a> State<'a> {
         &self.strings[usize::from(name)]
     }
 
-    fn parse_selection_set(
-        &mut self,
-        keys_str: &str,
-    ) -> Result<Vec<Selection>, DomainError> {
+    fn parse_selection_set(&mut self, keys_str: &str) -> Result<Vec<Selection>, DomainError> {
         let selections_str = &keys_str[1..keys_str.len() - 1];
         let selections_str = selections_str.trim();
 
