@@ -8,10 +8,7 @@ pub(super) fn validate(context: &mut ValidateContext<'_>) {
         let subgraphs::DirectiveProvenance::Linked {
             linked_schema_id,
             is_composed_directive,
-        } = directive.provenance
-        else {
-            continue;
-        };
+        } = directive.provenance;
 
         if let Some(extension_id) = context.get_extension_for_linked_schema(linked_schema_id) {
             context.mark_used_extension(extension_id);

@@ -84,10 +84,7 @@ fn iter_directives_from_extension<'a>(
             let subgraphs::DirectiveProvenance::Linked {
                 linked_schema_id,
                 is_composed_directive: _,
-            } = directive.provenance
-            else {
-                return false;
-            };
+            } = directive.provenance;
 
             let Ok(idx) =
                 linked_schema_to_extension.binary_search_by_key(&linked_schema_id, |(id, _)| *id)
