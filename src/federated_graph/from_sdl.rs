@@ -80,7 +80,7 @@ impl<'a> State<'a> {
             }
             match &inner.base {
                 ast::BaseType::Named(name) => {
-                    return self.field_type_from_name_and_wrapping(&*name, wrappers);
+                    return self.field_type_from_name_and_wrapping(name, wrappers);
                 }
                 ast::BaseType::List(list_type) => {
                     wrappers.push(WrappingType::List);
@@ -179,7 +179,7 @@ impl<'a> State<'a> {
             ParserValue::String(s) => Value::String(self.insert_string(&s)),
             ParserValue::Boolean(b) => Value::Boolean(b),
             ParserValue::Enum(enm) => {
-                let enum_name = self.insert_string(&*enm);
+                let enum_name = self.insert_string(&enm);
                 expected_enum_type
                     .and_then(|enum_id| {
                         let enum_value_id = self.enum_values_map.get(&(enum_id, enum_name))?;
@@ -196,7 +196,7 @@ impl<'a> State<'a> {
                 obj.into_iter()
                     .map(|(k, v)| {
                         (
-                            self.insert_string(&*k),
+                            self.insert_string(&k),
                             self.insert_value(v, expected_enum_type),
                         )
                     })
@@ -219,9 +219,9 @@ impl<'a> State<'a> {
         &self.strings[usize::from(name)]
     }
 
-    fn parse_selection_set<'s>(
+    fn parse_selection_set(
         &mut self,
-        keys_str: &'s str,
+        keys_str: &str,
     ) -> Result<Vec<Selection>, DomainError> {
         let selections_str = &keys_str[1..keys_str.len() - 1];
         let selections_str = selections_str.trim();
@@ -656,7 +656,7 @@ fn ingest_enum_definition<'a>(
             .map(|d| state.insert_string(&d.node));
 
         let directives = collect_enum_value_directives(&value.node.directives, state)?;
-        let value_string_id = state.insert_string(&*value.node.value.node);
+        let value_string_id = state.insert_string(&value.node.value.node);
         let id = state.graph.push_enum_value(EnumValueRecord {
             enum_id: enum_definition_id,
             value: value_string_id,
@@ -730,7 +730,7 @@ fn ingest_field<'a>(
             .as_ref()
             .map(|d| state.insert_string(&d.node));
         let directives = collect_input_value_directives(&arg.node.directives, state)?;
-        let name = state.insert_string(&*arg.node.name.node);
+        let name = state.insert_string(&arg.node.name.node);
         let r#type = state.field_type(&arg.node.ty.node)?;
         let default = arg
             .node
@@ -868,8 +868,8 @@ fn get_const_directive_argument_string<'s>(
     Ok(None)
 }
 
-fn get_const_directive_argument_string_list<'a>(
-    directive: &'a Positioned<ast::ConstDirective>,
+fn get_const_directive_argument_string_list(
+    directive: &Positioned<ast::ConstDirective>,
     arg_name: &str,
     state: &mut State<'_>,
 ) -> Result<Vec<StringId>, DomainError> {
@@ -885,7 +885,7 @@ fn get_const_directive_argument_string_list<'a>(
                 .iter()
                 .filter_map(|v| {
                     if let ParserValue::String(s) = v {
-                        Some(state.insert_string(&**s))
+                        Some(state.insert_string(s))
                     } else {
                         None
                     }
@@ -898,8 +898,8 @@ fn get_const_directive_argument_string_list<'a>(
     Ok(Vec::new())
 }
 
-fn get_const_directive_arguments<'a>(
-    directive: &'a Positioned<ast::ConstDirective>,
+fn get_const_directive_arguments(
+    directive: &Positioned<ast::ConstDirective>,
     state: &mut State<'_>,
 ) -> Result<Vec<(StringId, Value)>, DomainError> {
     directive
@@ -907,7 +907,7 @@ fn get_const_directive_arguments<'a>(
         .arguments
         .iter()
         .map(|(k, v)| {
-            let name = state.insert_string(&*k.node);
+            let name = state.insert_string(&k.node);
             let value = state.insert_value(v.node.clone(), None);
             Ok((name, value))
         })
@@ -1016,7 +1016,7 @@ fn ingest_extension_link_enum<'a>(
         } = parse_extension_link(&directive.node, state)?;
         let url = state.insert_string(&url);
 
-        let value_string_id = state.insert_string(&*value.node.value.node);
+        let value_string_id = state.insert_string(&value.node.value.node);
         let enum_value_id = state.graph.push_enum_value(EnumValueRecord {
             enum_id: enum_definition_id,
             value: value_string_id,

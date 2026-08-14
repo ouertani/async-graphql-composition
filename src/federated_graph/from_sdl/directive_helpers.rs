@@ -16,7 +16,7 @@ pub(super) fn extract_enum_name(arg: &CVal) -> Option<&str> {
     }
 }
 
-pub(super) fn extract_list<'a>(arg: &'a CVal) -> Option<&'a Vec<CVal>> {
+pub(super) fn extract_list(arg: &CVal) -> Option<&Vec<CVal>> {
     match arg {
         CVal::List(list) => Some(list),
         _ => None,

@@ -239,7 +239,7 @@ fn parse_other<'a>(directive: &AstDirective, state: &mut State<'a>) -> Directive
         .arguments
         .iter()
         .map(|arg| {
-            let name = state.insert_string(&arg.0.node.as_str());
+            let name = state.insert_string(arg.0.node.as_str());
             let value = state.insert_value(arg.1.node.clone(), None);
             (name, value)
         })

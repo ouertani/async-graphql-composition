@@ -9,7 +9,7 @@ pub(super) fn convert_input_value_definition<'a>(
     let directives = collect_input_value_directives(&input_value_definition.directives, state)?;
     let description = input_value_definition
         .description
-        .map(|d| state.insert_string(&*d.node));
+        .map(|d| state.insert_string(&d.node));
     let default = input_value_definition
         .default_value
         .map(|d| state.insert_value(d.node, r#type.definition.as_enum()));
