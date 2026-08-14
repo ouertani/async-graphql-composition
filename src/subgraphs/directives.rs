@@ -270,7 +270,7 @@ impl DirectiveSiteId {
         subgraphs.directives.shareable.contains(&self)
     }
 
-    /// ```ignore,graphql
+    /// ```graphql
     /// type MyObject {
     ///   id: ID!
     ///   others: [OtherObject!] @provides("size weight")
@@ -285,7 +285,7 @@ impl DirectiveSiteId {
             .map(|provides| &**provides)
     }
 
-    /// ```ignore.graphql
+    /// ```graphql
     /// extend type Farm @federation__key(fields: "id") {
     ///   id: ID! @federation__external
     ///   chiliId: ID! @federation__external
@@ -301,7 +301,7 @@ impl DirectiveSiteId {
             .map(|requires| &**requires)
     }
 
-    /// ```graphql,ignore
+    /// ```graphql
     /// type Query {
     ///   getRandomMammoth: Mammoth @override(from: "steppe")
     ///                             ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -340,7 +340,7 @@ impl DirectiveSiteId {
         subgraphs.directives.list_sizes.get(&self)
     }
 
-    /// ```graphql,ignore
+    /// ```graphql
     /// type Query {
     ///     findManyUser(
     ///       filters: FindManyUserFilter?,

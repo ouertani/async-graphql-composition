@@ -20,7 +20,7 @@ pub(crate) struct Fields {
 /// An argument on an output field.
 #[derive(Clone, PartialEq, PartialOrd, Debug)]
 pub(crate) struct ArgumentRecord {
-    /// ```graphql,ignore
+    /// ```graphql
     /// type Query {
     ///   findManyUser(filters: FindManyUserFilter!): [User!]!
     ///                ^^^^^^^
@@ -29,7 +29,7 @@ pub(crate) struct ArgumentRecord {
     pub(crate) name: StringId,
     pub(crate) parent_field_name: StringId,
     pub(crate) parent_definition_id: DefinitionId,
-    /// ```graphql,ignore
+    /// ```graphql
     /// type Query {
     ///   findManyUser(filters: FindManyUserFilter!): [User!]!
     ///                         ^^^^^^^^^^^^^^^^^^^
@@ -46,7 +46,7 @@ pub(crate) struct ArgumentRecord {
 pub(crate) struct FieldTuple {
     pub(crate) name: StringId,
     pub(crate) parent_definition_id: DefinitionId,
-    /// ```ignore,graphql
+    /// ```graphql
     /// type MyObject {
     ///   id: ID!
     ///   nested: [Nested!]!
@@ -94,7 +94,7 @@ impl Subgraphs {
 }
 
 impl FieldTuple {
-    /// ```graphql,ignore
+    /// ```graphql
     /// type Query {
     ///   findManyUser(filters: FindManyUserFilter?, searchQuery: String?): [User!]!
     ///                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

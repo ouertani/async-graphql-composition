@@ -4,7 +4,7 @@ pub const EXTENSION_LINK_ENUM: &str = "extension__Link";
 pub const EXTENSION_LINK_DIRECTIVE: &str = "extension__link";
 pub const EXTENSION_DIRECTIVE_DIRECTIVE: &str = "extension__directive";
 
-/// ```ignore,graphl
+/// ```graphql
 /// """
 /// An instance of a directive imported from an extension. The `name` and `arguments` arguments
 /// are a hoisted version of the original directive. We do this so we can add the `graph` and
@@ -28,7 +28,7 @@ pub struct ExtensionDirective {
     pub arguments: Option<Vec<(StringId, Value)>>,
 }
 
-/// ```ignore,graphql
+/// ```graphql
 /// input extension__LinkSchemaDirective {
 ///    graph: join__Graph!
 ///    name: String!

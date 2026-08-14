@@ -1,11 +1,13 @@
-use async_graphql_value::ConstValue;
+use async_graphql_value::ConstValue as CVal;
 
-pub(super) trait GetArgumentsExt {
-    fn get_argument(&self, argument_name: &str) -> Option<&ConstValue>;
-}
-
-impl<'a> GetArgumentsExt for async_graphql_parser::types::ConstDirective {
-    fn get_argument(&self, argument_name: &str) -> Option<&ConstValue> {
-        self.arguments.get_argument(argument_name).map(|v| &v.node)
+pub(super) fn get_argument<'a>(
+    directive: &'a async_graphql_parser::types::ConstDirective,
+    argument_name: &str,
+) -> Option<&'a CVal> {
+    for (k, v) in &directive.arguments {
+        if &*k.node == argument_name {
+            return Some(&v.node);
+        }
     }
+    None
 }

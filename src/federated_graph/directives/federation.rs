@@ -2,7 +2,7 @@ use crate::federated_graph::{
     InterfaceId, ObjectId, OverrideLabel, OverrideSource, SelectionSet, StringId, SubgraphId, Type,
 };
 
-///```ignore,graphql
+///```graphql
 /// directive @join__type(
 ///     graph: join__Graph!,
 ///     key: join__FieldSet,
@@ -19,7 +19,7 @@ pub(crate) struct JoinTypeDirective {
     pub is_interface_object: bool,
 }
 
-/// ```ignore graphql
+/// ```graphql
 /// directive @join__enumValue(graph: join__Graph!) repeatable on ENUM_VALUE
 /// ```
 #[derive(PartialEq, PartialOrd, Clone, Debug)]
@@ -27,7 +27,7 @@ pub(crate) struct JoinEnumValueDirective {
     pub(crate) graph: SubgraphId,
 }
 
-///```ignore,graphql
+///```graphql
 /// directive @join__field(
 ///     graph: join__Graph,
 ///     requires: join__FieldSet,
@@ -49,7 +49,7 @@ pub struct JoinFieldDirective {
     pub override_label: Option<OverrideLabel>,
 }
 
-///```ignore,graphql
+///```graphql
 /// directive @join__implements(
 ///     graph: join__Graph!,
 ///     interface: String!
@@ -61,7 +61,7 @@ pub struct JoinImplementsDirective {
     pub interface_id: InterfaceId,
 }
 
-///```ignore,graphql
+///```graphql
 /// directive @join__unionMember(
 ///     graph: join__Graph!,
 ///     member: String!
@@ -73,7 +73,7 @@ pub struct JoinUnionMemberDirective {
     pub object_id: ObjectId,
 }
 
-/// ```ignore,graphql
+/// ```graphql
 /// directive @join__graph(name: String!) on SCHEMA
 /// ```
 #[derive(Clone, PartialEq, PartialOrd, Debug)]

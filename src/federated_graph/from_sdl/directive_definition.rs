@@ -1,15 +1,15 @@
 use super::{input_value_definition::convert_input_value_definition, *};
 
 pub(super) fn ingest_directive_definition<'a>(
-    directive_definition: ast::DirectiveDefinition<'a>,
+    directive_definition: ast::DirectiveDefinition,
     state: &mut State<'a>,
 ) -> Result<(), DomainError> {
-    let (namespace, name) = split_namespace_name(directive_definition.name(), state);
+    let (namespace, name) = split_namespace_name(&directive_definition.name.node, state);
 
     let mut locations = DirectiveLocations::default();
 
-    for location in directive_definition.locations() {
-        let location = match location {
+    for location in directive_definition.locations {
+        let loc = match location.node {
             ast::DirectiveLocation::Query => DirectiveLocations::QUERY,
             ast::DirectiveLocation::Mutation => DirectiveLocations::MUTATION,
             ast::DirectiveLocation::Subscription => DirectiveLocations::SUBSCRIPTION,
@@ -31,21 +31,21 @@ pub(super) fn ingest_directive_definition<'a>(
             ast::DirectiveLocation::InputFieldDefinition => DirectiveLocations::INPUT_FIELD_DEFINITION,
         };
 
-        locations |= location;
+        locations |= loc;
     }
 
     let definition = DirectiveDefinitionRecord {
         namespace,
         name,
         locations,
-        repeatable: directive_definition.is_repeatable(),
+        repeatable: directive_definition.is_repeatable,
     };
 
     let directive_definition_id = state.graph.directive_definitions.len().into();
     state.graph.directive_definitions.push(definition);
 
-    for argument in directive_definition.arguments() {
-        let input_value_definition = convert_input_value_definition(argument, state)?;
+    for argument in directive_definition.arguments {
+        let input_value_definition = convert_input_value_definition(argument.node, state)?;
         state
             .graph
             .push_directive_definition_argument(directive_definition_id, input_value_definition);
