@@ -1,19 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: "The `@require` directive on arguments makes arguments disappear in the composite schema, but not the composite execution schema."
-input_file: crates/graphql-composition/tests/composition/composite_schemas/basic/composite_schemas_require_basic/test.md
+input_file: tests/composition/composite_schemas/basic/composite_schemas_require_basic/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
-
-directive @composite__lookup on FIELD_DEFINITION
-
-directive @composite__require(field: composite__FieldSelectionMap!) on ARGUMENT_DEFINITION
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -27,32 +20,7 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 
 directive @join__owner(graph: join__Graph!) on OBJECT
 
-scalar composite__FieldSelectionMap
-
 scalar join__FieldSet
-
-type Product
-  @join__type(graph: INVENTORY, key: "id", resolvable: false)
-  @join__type(graph: PRICING, key: "id", resolvable: false)
-{
-  id: ID!
-  priceCents(stock: ProductStock @composite__require(graph: PRICING, field: "stock { warehouseA }"), cost: Int! @composite__require(graph: PRICING, field: "productCost"), currency: String!): Int @join__field(graph: PRICING)
-  productCost: Int! @join__field(graph: INVENTORY)
-  stock: Stock @join__field(graph: INVENTORY)
-  type: String! @join__field(graph: INVENTORY)
-}
-
-type Stock
-  @join__type(graph: INVENTORY)
-{
-  warehouseA: Int
-  warehouseB: Int
-}
-
-type Query
-{
-  productById(id: ID!): Product @composite__lookup(graph: INVENTORY) @composite__lookup(graph: PRICING) @join__field(graph: INVENTORY) @join__field(graph: PRICING)
-}
 
 enum join__Graph
 {
@@ -63,5 +31,4 @@ enum join__Graph
 input ProductStock
   @join__type(graph: PRICING)
 {
-  warehouseA: Int
 }

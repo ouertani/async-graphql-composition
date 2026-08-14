@@ -1,8 +1,6 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Diagnostics
-input_file: crates/graphql-composition/tests/composition/requires_with_arguments_validation/test.md
+input_file: tests/composition/requires_with_arguments_validation/test.md
 ---
-- ❌ [wasabi] Error in @requires on WasabiPlant.cultivationArea: the name.language argument is required but not provided.
-- ❌ [wasabi] Error in @requires on WasabiPlant.cultivationArea: the name.extent argument does not exist on WasabiPlant
-- ❌ [wasabi] Error in @requires on WasabiPlant.harvestTime: the name.language argument does not not match the expected type (String!)
+

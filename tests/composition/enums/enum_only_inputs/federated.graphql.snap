@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/enums/enum_only_inputs/test.md
+input_file: tests/composition/enums/enum_only_inputs/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -27,13 +24,6 @@ directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
 
-type Query
-{
-  searchFood(filterName: FilterName, filterValue: String): [String!] @join__field(graph: FOODSEARCH)
-  searchProduct(filterName: FilterName, filterValue: String): [String!] @join__field(graph: PRODUCTSEARCH)
-  searchUser(filterName: FilterName, filterValue: String): [String!] @join__field(graph: USERSEARCH)
-}
-
 enum FilterName
   @join__type(graph: FOODSEARCH)
   @join__type(graph: PRODUCTSEARCH)
@@ -41,6 +31,11 @@ enum FilterName
 {
   NAME @join__enumValue(graph: FOODSEARCH) @join__enumValue(graph: PRODUCTSEARCH) @join__enumValue(graph: USERSEARCH)
   CREATED_AT @join__enumValue(graph: FOODSEARCH) @join__enumValue(graph: PRODUCTSEARCH) @join__enumValue(graph: USERSEARCH)
+  CALORIES @join__enumValue(graph: FOODSEARCH)
+  MAGNESIUM @join__enumValue(graph: FOODSEARCH)
+  DOESITTASTEGOOD @join__enumValue(graph: FOODSEARCH)
+  ROLE @join__enumValue(graph: PRODUCTSEARCH) @join__enumValue(graph: USERSEARCH)
+  PROFESSION @join__enumValue(graph: PRODUCTSEARCH) @join__enumValue(graph: USERSEARCH)
 }
 
 enum join__Graph

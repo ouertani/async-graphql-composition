@@ -1,6 +1,7 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/provides_with_invalid_selection_set/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/provides/provides_with_invalid_selection_set/test.md
 ---
-
+interface Habitat {
+}

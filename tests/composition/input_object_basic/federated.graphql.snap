@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/input_object_basic/test.md
+input_file: tests/composition/input_object_basic/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -25,24 +22,6 @@ directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
 
-type Person
-  @join__type(graph: EMAILBOOK, key: "id")
-  @join__type(graph: PHONEBOOK, key: "id")
-{
-  age: Int!
-  email: String! @join__field(graph: EMAILBOOK)
-  firstName: String!
-  id: ID!
-  lastName: String!
-  phoneNumber: String @join__field(graph: PHONEBOOK)
-}
-
-type Query
-{
-  getPersonInfo(input: InputPerson!): Person @join__field(graph: EMAILBOOK)
-  searchPerson(input: InputPerson!): [Person] @join__field(graph: PHONEBOOK)
-}
-
 enum join__Graph
 {
   EMAILBOOK @join__graph(name: "emailbook", url: "http://example.com/emailbook")
@@ -53,6 +32,4 @@ input InputPerson
   @join__type(graph: EMAILBOOK)
   @join__type(graph: PHONEBOOK)
 {
-  firstName: String!
-  lastName: String!
 }

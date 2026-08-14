@@ -1,7 +1,10 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Diagnostics
-input_file: crates/graphql-composition/tests/composition/composed_directives_basic/test.md
+input_file: tests/composition/composed_directives_basic/test.md
 ---
+- ⚠️ [observations]: Unknown directive `@fieldMarks` at `Bird`
 - ⚠️ [observations]: Unknown directive `@id` at `BirdObservation`
 - ⚠️ [observations]: Unknown directive `@notComposed` at `ObserverDetails`
+- ⚠️ [sightings]: Unknown directive `@fieldMarks` at `Bird`
+- ⚠️ [sightings]: Unknown directive `@fieldMarks` at `Bird`

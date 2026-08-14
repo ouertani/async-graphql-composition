@@ -10,7 +10,8 @@ impl IntoJson for async_graphql_value::ConstValue {
         match self {
             Cv::Null => Some(Value::Null),
             Cv::Number(n) => {
-                let json_value = n.as_f64()
+                let json_value = n
+                    .as_f64()
                     .and_then(|f| serde_json::Number::from_f64(f))
                     .map(Value::Number)
                     .unwrap_or(Value::Null);
@@ -23,7 +24,9 @@ impl IntoJson for async_graphql_value::ConstValue {
             Cv::List(list) => {
                 let values: Vec<Value> = list
                     .iter()
-                    .filter_map(|value| <async_graphql_value::ConstValue as IntoJson>::into_json(value))
+                    .filter_map(|value| {
+                        <async_graphql_value::ConstValue as IntoJson>::into_json(value)
+                    })
                     .collect();
                 Some(Value::Array(values))
             }
@@ -46,13 +49,13 @@ impl IntoJson for Vec<async_graphql_value::ConstValue> {
     }
 }
 
-impl IntoJson
-    for indexmap::IndexMap<async_graphql_value::Name, async_graphql_value::ConstValue>
-{
+impl IntoJson for indexmap::IndexMap<async_graphql_value::Name, async_graphql_value::ConstValue> {
     fn into_json(&self) -> Option<serde_json::Value> {
         use serde_json::Value;
-        let map: serde_json::Map<String, Value> =
-            self.iter().filter_map(|(k, v)| v.into_json().map(|val| (k.to_string(), val))).collect();
+        let map: serde_json::Map<String, Value> = self
+            .iter()
+            .filter_map(|(k, v)| v.into_json().map(|val| (k.to_string(), val)))
+            .collect();
         Some(Value::Object(map))
     }
 }

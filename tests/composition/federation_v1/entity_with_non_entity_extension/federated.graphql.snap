@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Entity extended as non-entity in another subgraph
-input_file: crates/graphql-composition/tests/composition/federation_v1/entity_with_non_entity_extension/test.md
+input_file: tests/composition/federation_v1/entity_with_non_entity_extension/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -24,23 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type User
-  @join__type(graph: USERS, key: "id")
-{
-  avatarUrl: String @join__field(graph: PROFILES)
-  bio: String @join__field(graph: PROFILES)
-  createdAt: String! @join__field(graph: PROFILES)
-  email: String!
-  id: ID!
-  name: String!
-}
-
-type Query
-{
-  recentUsers: [User!]! @join__field(graph: PROFILES)
-  user(id: ID!): User @join__field(graph: USERS)
-}
 
 enum join__Graph
 {

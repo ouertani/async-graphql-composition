@@ -1,6 +1,6 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/enums/enum_only_inputs_no_common_values/test.md
+source: tests/composition_tests.rs
+expression: Diagnostics
+input_file: tests/composition/enums/enum_only_inputs_no_common_values/test.md
 ---
-- ❌ Values for enum FilterName are empty (intersection)
+

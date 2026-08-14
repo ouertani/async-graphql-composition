@@ -11,11 +11,7 @@ mod require;
 use crate::federated_graph::{StringId, SubgraphId, Value};
 
 pub(crate) use self::{
-    complexity_control::ListSizeDirective,
-    extension::*,
-    federation::*,
-    link::*,
-    list_size::*,
+    complexity_control::ListSizeDirective, extension::*, federation::*, link::*, list_size::*,
     r#override::*,
 };
 

@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/null_value/test.md
+input_file: tests/composition/null_value/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -29,11 +26,6 @@ scalar DateTime
 
 scalar join__FieldSet
 
-type Query
-{
-  request_analytics(filter: GraphRequestAnalyticsFilter): String @join__field(graph: FILTER)
-}
-
 enum GraphRequestAnalyticsPeriod
   @join__type(graph: FILTER)
 {
@@ -49,7 +41,4 @@ enum join__Graph
 input GraphRequestAnalyticsFilter
   @join__type(graph: FILTER)
 {
-  branch: String = null
-  period: GraphRequestAnalyticsPeriod
-  now: DateTime
 }

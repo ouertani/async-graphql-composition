@@ -1,6 +1,46 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/enums/enum_only_inputs_no_common_values/test.md
+input_file: tests/composition/enums/enum_only_inputs_no_common_values/test.md
 ---
+extend schema
+  @link(url: "https://specs.apollo.dev/link/v1.0")
+  @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
+  @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
 
+directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
+
+directive @join__implements(graph: join__Graph!, interface: String!) on OBJECT | INTERFACE
+
+directive @join__graph(name: String!, url: String) on ENUM_VALUE
+
+directive @join__field(graph: join__Graph, requires: join__FieldSet, provides: join__FieldSet, type: String, external: Boolean, override: String, overrideLabel: String) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolean = false, resolvable: Boolean = true, isInterfaceObject: Boolean = false) on SCALAR | OBJECT | INTERFACE | UNION | ENUM | INPUT_OBJECT
+
+directive @join__enumValue(graph: join__Graph!) on ENUM_VALUE
+
+directive @join__owner(graph: join__Graph!) on OBJECT
+
+scalar join__FieldSet
+
+enum FilterName
+  @join__type(graph: FOODSEARCH)
+  @join__type(graph: PRODUCTSEARCH)
+  @join__type(graph: USERSEARCH)
+{
+  CALORIES @join__enumValue(graph: FOODSEARCH)
+  MAGNESIUM @join__enumValue(graph: FOODSEARCH)
+  DOESITTASTEGOOD @join__enumValue(graph: FOODSEARCH)
+  ROLE @join__enumValue(graph: PRODUCTSEARCH) @join__enumValue(graph: USERSEARCH)
+  PROFESSION @join__enumValue(graph: PRODUCTSEARCH) @join__enumValue(graph: USERSEARCH)
+  NAME @join__enumValue(graph: USERSEARCH)
+  CREATED_AT @join__enumValue(graph: USERSEARCH)
+}
+
+enum join__Graph
+{
+  FOODSEARCH @join__graph(name: "foodSearch", url: "http://example.com/foodSearch")
+  PRODUCTSEARCH @join__graph(name: "productSearch", url: "http://example.com/productSearch")
+  USERSEARCH @join__graph(name: "userSearch", url: "http://example.com/userSearch")
+}

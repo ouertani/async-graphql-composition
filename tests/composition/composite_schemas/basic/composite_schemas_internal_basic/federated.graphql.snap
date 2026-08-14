@@ -1,19 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: "Internal fields should not appear in the composite schema, but they should be represented in the composite execution schema.\n\nAlso, internal fields do not count toward field collisions"
-input_file: crates/graphql-composition/tests/composition/composite_schemas/basic/composite_schemas_internal_basic/test.md
+input_file: tests/composition/composite_schemas/basic/composite_schemas_internal_basic/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
-
-directive @composite__lookup on FIELD_DEFINITION
-
-directive @composite__internal on OBJECT | FIELD_DEFINITION
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -30,26 +23,6 @@ directive @join__enumValue(graph: join__Graph!) on ENUM_VALUE
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type Garlic
-  @join__type(graph: BASE, key: "id", resolvable: false)
-  @join__type(graph: ORIGIN, key: "id", resolvable: false)
-{
-  barCode: Int @composite__internal(graph: BASE) @join__field(graph: BASE)
-  cloveCount: Int @join__field(graph: BASE)
-  color: String @join__field(graph: BASE)
-  id: ID!
-  origin: String @join__field(graph: ORIGIN)
-  size: Size @join__field(graph: BASE)
-  variety: String! @composite__internal(graph: ORIGIN)
-}
-
-type Query
-{
-  allGarlics: [Garlic!]! @join__field(graph: ORIGIN)
-  plant(id: ID!): Garlic @composite__internal(graph: BASE) @composite__lookup(graph: BASE) @composite__lookup(graph: ORIGIN) @join__field(graph: BASE) @join__field(graph: ORIGIN)
-  searchGarlicsByVariety(term: String!): [Garlic!]! @join__field(graph: ORIGIN)
-}
 
 enum Size
   @join__type(graph: BASE)

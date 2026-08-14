@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: "We want to test that a directive can be imported and renamed with `as`.\nExample: `@link(url: \"...\", import: [{name: \"@shareable\", as: \"@partageable\"}])`."
-input_file: crates/graphql-composition/tests/composition/link_import_as_valid/test.md
+input_file: tests/composition/link_import_as_valid/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -24,24 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type AppleSauce
-  @tag(name: "apple_sauce")
-  @join__type(graph: TAGGED, key: "id")
-{
-  appleVariety: String
-  chunky: Boolean!
-  id: ID!
-  organic: Boolean
-  servingSize: Float
-  sweetness: Int!
-}
-
-type Query
-{
-  allAppleSauces: [AppleSauce!]! @join__field(graph: TAGGED)
-  getAppleSauce(id: ID!): AppleSauce @join__field(graph: TAGGED)
-}
 
 enum join__Graph
 {

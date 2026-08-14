@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/interface_implementing_interface_basic/test.md
+input_file: tests/composition/interface_implementing_interface_basic/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -25,47 +22,16 @@ directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
 
-type Product implements Node
-  @join__type(graph: PRODUCT)
-  @join__implements(graph: PRODUCT, interface: "Node")
-{
-  description: String
-  id: ID!
-  name: String!
-  price: Float!
-}
-
-type User implements Node & Timestamped
-  @join__type(graph: USER)
-  @join__implements(graph: USER, interface: "Node")
-  @join__implements(graph: USER, interface: "Timestamped")
-{
-  createdAt: String!
-  email: String!
-  id: ID!
-  updatedAt: String!
-  username: String!
-}
-
-type Query
-{
-  user(id: ID!): User @join__field(graph: USER)
-}
-
 interface Node
   @join__type(graph: PRODUCT)
   @join__type(graph: USER)
 {
-  id: ID!
 }
 
 interface Timestamped implements Node
   @join__type(graph: USER)
   @join__implements(graph: USER, interface: "Node")
 {
-  createdAt: String!
-  id: ID!
-  updatedAt: String!
 }
 
 enum join__Graph

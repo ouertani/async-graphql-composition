@@ -1,6 +1,11 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/requires_with_arguments_validation/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/requires_with_arguments_validation/test.md
 ---
-
+enum ProductType {
+  FRESH
+  PASTE
+  POWDER
+  DRIED
+}

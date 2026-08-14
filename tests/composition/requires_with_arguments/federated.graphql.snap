@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/requires_with_arguments/test.md
+input_file: tests/composition/requires_with_arguments/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -26,32 +23,6 @@ directive @join__enumValue(graph: join__Graph!) on ENUM_VALUE
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type WasabiPlant
-  @join__type(graph: WASABI)
-{
-  cultivationArea: String
-  harvestTime: String @join__field(graph: WASABI, requires: "variety name(language: \"latin\")")
-  id: ID!
-  name(language: String!): String! @join__field(graph: WASABI, external: true)
-  variety: String! @join__field(graph: WASABI, external: true)
-}
-
-type WasabiProduct
-  @join__type(graph: WASABI)
-{
-  description: String
-  id: ID!
-  name: String!
-  price: Float
-  type: ProductType!
-}
-
-type Query
-{
-  wasabiPlants: [WasabiPlant] @join__field(graph: WASABI)
-  wasabiProduct(id: ID!): WasabiProduct @join__field(graph: WASABI)
-}
 
 enum ProductType
   @join__type(graph: WASABI)

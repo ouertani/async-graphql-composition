@@ -1,6 +1,7 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/shareable_is_forbidden_on_interface_fields/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/shareable_is_forbidden_on_interface_fields/test.md
 ---
-
+interface Movement {
+}

@@ -28,7 +28,9 @@ pub(super) fn ingest_directive_definition<'a>(
             ast::DirectiveLocation::Enum => DirectiveLocations::ENUM,
             ast::DirectiveLocation::EnumValue => DirectiveLocations::ENUM_VALUE,
             ast::DirectiveLocation::InputObject => DirectiveLocations::INPUT_OBJECT,
-            ast::DirectiveLocation::InputFieldDefinition => DirectiveLocations::INPUT_FIELD_DEFINITION,
+            ast::DirectiveLocation::InputFieldDefinition => {
+                DirectiveLocations::INPUT_FIELD_DEFINITION
+            }
         };
 
         locations |= loc;

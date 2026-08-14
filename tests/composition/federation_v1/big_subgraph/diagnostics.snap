@@ -1,6 +1,9 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Diagnostics
-input_file: crates/graphql-composition/tests/composition/federation_v1/big_subgraph/test.md
+input_file: tests/composition/federation_v1/big_subgraph/test.md
 ---
-
+- ⚠️ [big]: Unknown directive `@directive1` at `Year1990`
+- ⚠️ [big]: Unknown directive `@directive1` at `Year1946`
+- ⚠️ [big]: Unknown directive `@directive1` at `Year2009`
+- ⚠️ [big]: Unknown directive `@directive1` at `Year1996`

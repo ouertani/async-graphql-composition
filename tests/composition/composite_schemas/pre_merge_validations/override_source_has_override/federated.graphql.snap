@@ -1,6 +1,33 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/override_errors/test.md
+input_file: tests/composition/composite_schemas/pre_merge_validations/override_source_has_override/test.md
 ---
+extend schema
+  @link(url: "https://specs.apollo.dev/link/v1.0")
+  @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
+  @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
 
+directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
+
+directive @join__implements(graph: join__Graph!, interface: String!) on OBJECT | INTERFACE
+
+directive @join__graph(name: String!, url: String) on ENUM_VALUE
+
+directive @join__field(graph: join__Graph, requires: join__FieldSet, provides: join__FieldSet, type: String, external: Boolean, override: String, overrideLabel: String) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolean = false, resolvable: Boolean = true, isInterfaceObject: Boolean = false) on SCALAR | OBJECT | INTERFACE | UNION | ENUM | INPUT_OBJECT
+
+directive @join__owner(graph: join__Graph!) on OBJECT
+
+scalar join__FieldSet
+
+enum join__Graph
+{
+  ARCTIC @join__graph(name: "arctic", url: "http://example.com/arctic")
+  DESERT @join__graph(name: "desert", url: "http://example.com/desert")
+  FOREST @join__graph(name: "forest", url: "http://example.com/forest")
+  MANGROVE @join__graph(name: "mangrove", url: "http://example.com/mangrove")
+  STEPPE @join__graph(name: "steppe", url: "http://example.com/steppe")
+  TUNDRA @join__graph(name: "tundra", url: "http://example.com/tundra")
+}

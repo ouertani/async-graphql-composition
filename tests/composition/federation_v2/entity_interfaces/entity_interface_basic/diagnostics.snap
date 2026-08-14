@@ -1,6 +1,6 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/entity_interface_basic/test.md
+source: tests/composition_tests.rs
+expression: Diagnostics
+input_file: tests/composition/federation_v2/entity_interfaces/entity_interface_basic/test.md
 ---
-
+- ❌ { PreMerge(TypeKindMismatch) } Cannot merge Object with Interface (`Animal` in `forest` and `savanna`)

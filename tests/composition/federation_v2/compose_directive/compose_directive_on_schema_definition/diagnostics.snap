@@ -1,6 +1,8 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: The directives on schema definitions and extensions should be propagated by @composeDirective
-input_file: crates/graphql-composition/tests/composition/federation_v2/compose_directive/compose_directive_on_schema_definition/test.md
+input_file: tests/composition/federation_v2/compose_directive/compose_directive_on_schema_definition/test.md
 ---
-
+- ⚠️ [observations]: Unknown directive `@recorded` on schema definition or extension.
+- ⚠️ [observations]: Unknown directive `@observation` on schema definition or extension.
+- ⚠️ [sightings]: Unknown directive `@sighted` on schema definition or extension.

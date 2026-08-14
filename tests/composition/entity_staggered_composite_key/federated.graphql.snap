@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/entity_staggered_composite_key/test.md
+input_file: tests/composition/entity_staggered_composite_key/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -24,28 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type A
-  @join__type(graph: FIRST, key: "b { id } c")
-{
-  b: B!
-  c: String!
-}
-
-type B
-  @join__type(graph: FIRST, key: "id")
-  @join__type(graph: SECOND, key: "id")
-{
-  bar: String @join__field(graph: SECOND)
-  foo: String @join__field(graph: FIRST)
-  id: ID!
-}
-
-type Query
-{
-  as: [A] @join__field(graph: FIRST)
-  bs: [B] @join__field(graph: SECOND)
-}
 
 enum join__Graph
 {

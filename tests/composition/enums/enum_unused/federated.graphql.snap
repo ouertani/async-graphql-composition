@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/enums/enum_unused/test.md
+input_file: tests/composition/enums/enum_unused/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -26,18 +23,6 @@ directive @join__enumValue(graph: join__Graph!) on ENUM_VALUE
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type User
-  @join__type(graph: THESCHEMA)
-{
-  id: ID!
-  name: String!
-}
-
-type Query
-{
-  user: User @join__field(graph: THESCHEMA)
-}
 
 enum UserType
   @join__type(graph: THESCHEMA)

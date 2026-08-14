@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/inaccessible_in_one_subgraph_is_enough/test.md
+input_file: tests/composition/federation_v2/inaccessible/inaccessible_in_one_subgraph_is_enough/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -24,22 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type Color
-  @join__type(graph: ONE)
-  @join__type(graph: THREE)
-  @join__type(graph: TWO)
-{
-  alpha: Int @inaccessible @join__field(graph: THREE) @join__field(graph: TWO)
-  blue: Int
-  green: Int
-  red: Int
-}
-
-type Query
-{
-  colors: [Color] @join__field(graph: ONE)
-}
 
 enum join__Graph
 {

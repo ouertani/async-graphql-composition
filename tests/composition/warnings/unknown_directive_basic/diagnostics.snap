@@ -1,7 +1,8 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Diagnostics
-input_file: crates/graphql-composition/tests/composition/warnings/unknown_directive_basic/test.md
+input_file: tests/composition/warnings/unknown_directive_basic/test.md
 ---
 - ⚠️ [basic]: Unknown directive `@directiveOne` at `Query`
-- ⚠️ [basic]: Unknown directive `@directiveOne` at `TypeOne.fieldOne`
+- ⚠️ [basic]: Unknown directive `@directiveTwo` at `Query`
+- ⚠️ [basic]: Unknown directive `@directiveTwo` at `TypeOne`

@@ -6,7 +6,6 @@ use async_graphql_value::ConstValue as CVal;
 use std::str::FromStr;
 
 pub(super) fn collect_definition_directives<'a>(
-    definition_id: Definition,
     directives: &[Positioned<AstDirective>],
     state: &mut State<'a>,
 ) -> Result<Vec<Directive>, DomainError> {
@@ -14,11 +13,7 @@ pub(super) fn collect_definition_directives<'a>(
     for directive in directives {
         match directive.node.name.node.as_str() {
             "join__type" => {
-                out.push(parse_join_type_directive(
-                    definition_id,
-                    &directive.node,
-                    state,
-                )?);
+                out.push(parse_join_type_directive(&directive.node, state)?);
             }
             "join__implements" => out.push(parse_join_implements(&directive.node, state)?),
             "join__unionMember" => out.push(parse_join_union_member(&directive.node, state)?),
@@ -29,7 +24,6 @@ pub(super) fn collect_definition_directives<'a>(
 }
 
 pub(super) fn collect_field_directives<'a>(
-    parent_id: Definition,
     field_id: FieldId,
     directives: &[Positioned<AstDirective>],
     state: &mut State<'a>,
@@ -38,12 +32,7 @@ pub(super) fn collect_field_directives<'a>(
     for directive in directives {
         match directive.node.name.node.as_str() {
             "join__field" => {
-                out.extend(parse_join_field_directive(
-                    parent_id,
-                    field_id,
-                    &directive.node,
-                    state,
-                )?);
+                out.extend(parse_join_field_directive(&directive.node, state)?);
             }
             "listSize" => {
                 out.extend(parse_list_size_directive(field_id, &directive.node, state)?);
@@ -72,27 +61,6 @@ pub(super) fn collect_enum_value_directives<'a>(
         .iter()
         .filter_map(|directive| parse_common_directives(&directive.node, state).transpose())
         .collect()
-}
-
-enum ExprOrSelection {
-    Expr(Directive),
-    Selection(Vec<(FieldId, Vec<(InputValueDefinitionId, Value)>)>),
-}
-
-impl ExprOrSelection {
-    fn selections(self) -> Option<Vec<(FieldId, Vec<(InputValueDefinitionId, Value)>)>> {
-        match self {
-            ExprOrSelection::Selection(fields) => Some(fields),
-            ExprOrSelection::Expr(_) => None,
-        }
-    }
-
-    fn directives(self) -> Option<Directive> {
-        match self {
-            ExprOrSelection::Expr(d) => Some(d),
-            ExprOrSelection::Selection(_) => None,
-        }
-    }
 }
 
 fn parse_common_directives<'a>(
@@ -280,7 +248,6 @@ fn parse_other<'a>(directive: &AstDirective, state: &mut State<'a>) -> Directive
 }
 
 fn parse_join_type_directive<'a>(
-    definition_id: Definition,
     directive: &AstDirective,
     state: &mut State<'a>,
 ) -> Result<Directive, DomainError> {
@@ -314,12 +281,9 @@ fn parse_join_type_directive<'a>(
 }
 
 fn parse_join_field_directive<'a>(
-    parent_id: Definition,
-    field_id: FieldId,
     directive: &AstDirective,
     state: &mut State<'a>,
 ) -> Result<Option<Directive>, DomainError> {
-    let field_type = state.graph[field_id].r#type;
     let external = matches!(
         dh::get_argument(directive, "external").map(|a| a),
         Some(CVal::Boolean(true))

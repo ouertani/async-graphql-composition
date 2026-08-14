@@ -5,7 +5,7 @@ mod directive_helpers;
 mod input_value_definition;
 mod value;
 
-
+use crate::federated_graph::from_sdl::directive_helpers as dh;
 pub(super) use crate::federated_graph::*;
 use async_graphql_parser::Positioned;
 use async_graphql_parser::types::{self as ast};
@@ -16,7 +16,6 @@ use directive::{
     collect_input_value_directives,
 };
 use directive_definition::ingest_directive_definition;
-use crate::federated_graph::from_sdl::directive_helpers as dh;
 use indexmap::IndexSet;
 use input_value_definition::ingest_input_value_definition;
 use std::{collections::HashMap, error::Error as StdError, fmt, ops::Range};
@@ -234,7 +233,10 @@ impl<'a> State<'a> {
 
         let mut result = Vec::new();
         for field_name in fields {
-            let matched = self.selection_map.iter().find(|((_, fname), _)| *fname == field_name);
+            let matched = self
+                .selection_map
+                .iter()
+                .find(|((_, fname), _)| *fname == field_name);
             if let Some((_, &fid)) = matched {
                 result.push(Selection::Field(FieldSelection {
                     field_id: fid,
@@ -249,8 +251,7 @@ impl<'a> State<'a> {
 }
 
 pub(crate) fn from_sdl(sdl: &str) -> Result<FederatedGraph, DomainError> {
-    let parsed = parse_schema(sdl)
-        .map_err(|err| crate::DomainError(err.to_string()))?;
+    let parsed = parse_schema(sdl).map_err(|err| crate::DomainError(err.to_string()))?;
     let mut state = State::default();
 
     ingest_definitions(&parsed, &mut state)?;
@@ -299,14 +300,12 @@ fn ingest_fields<'a>(
 ) -> Result<(), DomainError> {
     for definition in &parsed.definitions {
         match definition {
-            ast::TypeSystemDefinition::Schema(_)
-            | ast::TypeSystemDefinition::Directive(_) => (),
+            ast::TypeSystemDefinition::Schema(_) | ast::TypeSystemDefinition::Directive(_) => (),
             ast::TypeSystemDefinition::Type(typedef) => match &typedef.node.kind {
                 ast::TypeKind::Scalar => (),
                 ast::TypeKind::Object(object) => {
                     let name_str = &*typedef.node.name.node;
-                    let Definition::Object(object_id) = state.definition_names[name_str]
-                    else {
+                    let Definition::Object(object_id) = state.definition_names[name_str] else {
                         return Err(DomainError(
                             "Broken invariant: object id behind object name.".to_owned(),
                         ));
@@ -316,8 +315,7 @@ fn ingest_fields<'a>(
                 }
                 ast::TypeKind::Interface(interface) => {
                     let name_str = &*typedef.node.name.node;
-                    let Definition::Interface(interface_id) =
-                        state.definition_names[name_str]
+                    let Definition::Interface(interface_id) = state.definition_names[name_str]
                     else {
                         return Err(DomainError(
                             "Broken invariant: interface id behind interface name.".to_owned(),
@@ -328,8 +326,7 @@ fn ingest_fields<'a>(
                 }
                 ast::TypeKind::Union(union) => {
                     let name_str = &*typedef.node.name.node;
-                    let Definition::Union(union_id) = state.definition_names[name_str]
-                    else {
+                    let Definition::Union(union_id) = state.definition_names[name_str] else {
                         return Err(DomainError(
                             "Broken invariant: UnionId behind union name.".to_owned(),
                         ));
@@ -339,8 +336,7 @@ fn ingest_fields<'a>(
                 ast::TypeKind::Enum(_) => {}
                 ast::TypeKind::InputObject(input_object) => {
                     let name_str = &*typedef.node.name.node;
-                    let Definition::InputObject(input_object_id) =
-                        state.definition_names[name_str]
+                    let Definition::InputObject(input_object_id) = state.definition_names[name_str]
                     else {
                         return Err(DomainError(
                             "Broken invariant: InputObjectId behind input object name.".to_owned(),
@@ -348,7 +344,7 @@ fn ingest_fields<'a>(
                     };
                     ingest_input_object(input_object_id, input_object, state)?;
                 }
-            }
+            },
         }
     }
 
@@ -458,7 +454,7 @@ fn ingest_directives_after_graph<'a>(
         let Some(definition_id) = state.definition_names.get(type_name).copied() else {
             continue;
         };
-        let directives = collect_definition_directives(definition_id, &typedef.node.directives, state)?;
+        let directives = collect_definition_directives(&typedef.node.directives, state)?;
 
         match definition_id {
             Definition::Scalar(id) => state.graph[id].directives = directives,
@@ -479,7 +475,7 @@ fn ingest_directives_after_graph<'a>(
                 let field_name_str = &*field.node.name.node;
                 let field_id = state.selection_map[&(definition_id, field_name_str)];
                 state.graph[field_id].directives =
-                    collect_field_directives(definition_id, field_id, &field.node.directives, state)?;
+                    collect_field_directives(field_id, &field.node.directives, state)?;
             }
         }
     }
@@ -493,18 +489,17 @@ fn ingest_definitions<'a>(
 ) -> Result<(), DomainError> {
     for definition in &document.definitions {
         match definition {
-            ast::TypeSystemDefinition::Schema(_)
-            | ast::TypeSystemDefinition::Directive(_) => (),
+            ast::TypeSystemDefinition::Schema(_) | ast::TypeSystemDefinition::Directive(_) => (),
             ast::TypeSystemDefinition::Type(typedef) => {
-        let type_name = &*typedef.node.name.node;
+                let type_name = &*typedef.node.name.node;
 
                 let (namespace, type_name_id) = split_namespace_name(type_name, state);
 
                 let description = typedef
                     .node
                     .description
-            .as_ref()
-            .map(|d| state.insert_string(&d.node));
+                    .as_ref()
+                    .map(|d| state.insert_string(&d.node));
 
                 match &typedef.node.kind {
                     ast::TypeKind::Enum(enm) if type_name == JOIN_GRAPH_ENUM_NAME => {
@@ -700,7 +695,11 @@ fn ingest_interface_fields<'a>(
     let [mut start, mut end] = [None; 2];
 
     for field in fields {
-        let field_id = ingest_field(EntityDefinitionId::Interface(interface_id), &field.node, state)?;
+        let field_id = ingest_field(
+            EntityDefinitionId::Interface(interface_id),
+            &field.node,
+            state,
+        )?;
         start = Some(start.unwrap_or(field_id));
         end = Some(field_id);
     }
@@ -755,8 +754,8 @@ fn ingest_field<'a>(
 
     let description = ast_field
         .description
-            .as_ref()
-            .map(|d| state.insert_string(&d.node));
+        .as_ref()
+        .map(|d| state.insert_string(&d.node));
 
     let field_id = FieldId::from(state.graph.fields.push_return_idx(Field {
         name,
@@ -863,9 +862,7 @@ fn get_const_directive_argument_string<'s>(
         if let ParserValue::String(s) = &v.node {
             return Ok(Some(s.clone()));
         }
-        return Err(DomainError(
-            "Unexpected type for argument".to_owned(),
-        ));
+        return Err(DomainError("Unexpected type for argument".to_owned()));
     }
 
     Ok(None)
@@ -895,9 +892,7 @@ fn get_const_directive_argument_string_list<'a>(
                 })
                 .collect());
         }
-        return Err(DomainError(
-            "Unexpected type for argument".to_owned(),
-        ));
+        return Err(DomainError("Unexpected type for argument".to_owned()));
     }
 
     Ok(Vec::new())

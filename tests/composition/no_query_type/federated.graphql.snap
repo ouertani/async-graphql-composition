@@ -1,7 +1,7 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/no_query_type/test.md
+input_file: tests/composition/no_query_type/test.md
 ---
 extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
@@ -21,23 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type un
-  @join__type(graph: ONE)
-{
-  id: ID!
-}
-
-type deux
-  @join__type(graph: TWO)
-{
-  id: ID!
-}
-
-type Mutation
-{
-  two: deux @join__field(graph: TWO)
-}
 
 enum join__Graph
 {

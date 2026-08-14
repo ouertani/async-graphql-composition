@@ -1,16 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/default_values/test.md
+input_file: tests/composition/default_values/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-  mutation: Mutation
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -26,25 +22,6 @@ directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
 
-type Book
-  @join__type(graph: SCHEMA)
-{
-  author: String!
-  id: ID!
-  title: String!
-  yearPublished: Int
-}
-
-type Query
-{
-  books(limit: Int = 10): [Book!]! @join__field(graph: OTHER_SCHEMA) @join__field(graph: SCHEMA)
-}
-
-type Mutation
-{
-  addBook(input: AddBookInput!): Book @join__field(graph: SCHEMA)
-}
-
 enum join__Graph
 {
   OTHER_SCHEMA @join__graph(name: "other-schema", url: "http://example.com/other-schema")
@@ -55,7 +32,4 @@ input AddBookInput
   @join__type(graph: OTHER_SCHEMA)
   @join__type(graph: SCHEMA)
 {
-  title: String!
-  author: String!
-  yearPublished: Int = 2023
 }

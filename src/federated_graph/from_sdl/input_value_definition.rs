@@ -28,7 +28,9 @@ pub(super) fn ingest_input_value_definition<'a>(
     state: &mut State<'a>,
 ) -> Result<InputValueDefinitionId, DomainError> {
     let input_value_definition = convert_input_value_definition(input_value_definition, state)?;
-    let id = state.graph.push_input_value_definition(input_value_definition);
+    let id = state
+        .graph
+        .push_input_value_definition(input_value_definition);
 
     Ok(id)
 }

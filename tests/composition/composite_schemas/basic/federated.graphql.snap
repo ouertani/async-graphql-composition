@@ -1,21 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/composite_schemas/basic/test.md
+input_file: tests/composition/composite_schemas/basic/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
-
-directive @composite__lookup on FIELD_DEFINITION
-
-directive @composite__require(field: composite__FieldSelectionMap!) on ARGUMENT_DEFINITION
-
-directive @composite__is(field: composite__FieldSelectionMap!) on FIELD_DEFINITION | ARGUMENT_DEFINITION
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -29,30 +20,7 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 
 directive @join__owner(graph: join__Graph!) on OBJECT
 
-scalar composite__FieldSelectionMap
-
 scalar join__FieldSet
-
-type User
-  @join__type(graph: A, key: "id", resolvable: false)
-{
-  id: ID!
-  name: String
-}
-
-type Account
-  @join__type(graph: B, key: "id", resolvable: false)
-{
-  id: ID!
-  id2: ID! @composite__is(graph: B, field: "id")
-  name(case: String @composite__require(graph: B, field: "ploop")): String
-}
-
-type Query
-{
-  accountById(id: ID!): Account @composite__lookup(graph: B) @join__field(graph: B)
-  userById(id: ID! @composite__is(graph: A, field: "id")): User @composite__lookup(graph: A) @join__field(graph: A)
-}
 
 enum join__Graph
 {

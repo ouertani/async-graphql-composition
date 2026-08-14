@@ -1,18 +1,6 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: actual_api_sdl
-input_file: crates/graphql-composition/tests/composition/link_import_as_valid/test.md
+source: tests/composition_tests.rs
+expression: "We want to test that a directive can be imported and renamed with `as`.\nExample: `@link(url: \"...\", import: [{name: \"@shareable\", as: \"@partageable\"}])`."
+input_file: tests/composition/link_import_as_valid/test.md
 ---
-type AppleSauce {
-  appleVariety: String
-  chunky: Boolean!
-  id: ID!
-  organic: Boolean
-  servingSize: Float
-  sweetness: Int!
-}
 
-type Query {
-  allAppleSauces: [AppleSauce!]!
-  getAppleSauce(id: ID!): AppleSauce
-}

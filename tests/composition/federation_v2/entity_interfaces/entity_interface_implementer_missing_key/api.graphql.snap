@@ -1,6 +1,7 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/entity_interface_implementer_missing_key/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/federation_v2/entity_interfaces/entity_interface_implementer_missing_key/test.md
 ---
-
+interface GroceryItem {
+}

@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/descriptions_basic/test.md
+input_file: tests/composition/descriptions_basic/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -31,128 +28,6 @@ Custom scalar to represent the texture profile of tofu.
 scalar TextureProfile
 
 scalar join__FieldSet
-
-"""
-The Tofu type represents various properties of tofu.
-"""
-type Tofu
-  @join__type(graph: SELFEXPLANATORYTOFU)
-  @join__type(graph: TOFU)
-{
-  """
-  The unique ID of the tofu.
-  """
-  id: ID!
-  """
-  The name of the tofu.
-  """
-  name: String!
-  """
-  Nutritional information about the tofu.
-  """
-  nutrition: Nutrition
-  """
-  List of recipes that include this tofu.
-  """
-  recipes("Which recipes to include. See [RecipeFilter]." filter: RecipeFilter): [Recipe]
-  """
-  The texture profile of the tofu, expressed through a custom scalar.
-  """
-  texture: TextureProfile
-  """
-  The type of tofu (e.g., silken, firm).
-  """
-  type: TofuType
-}
-
-"""
-Nutritional information for tofu.
-"""
-type Nutrition
-  @join__type(graph: SELFEXPLANATORYTOFU)
-  @join__type(graph: TOFU)
-{
-  """
-  The amount of calories per serving.
-  """
-  calories: Int
-  """
-  Total fat content per serving.
-  """
-  fat: Float
-  """
-  The amount of protein per serving.
-  """
-  protein: Float
-}
-
-"""
-A recipe that includes tofu as an ingredient.
-"""
-type Recipe
-  @join__type(graph: SELFEXPLANATORYTOFU)
-  @join__type(graph: TOFU)
-{
-  """
-  Description of the recipe.
-  """
-  description: String
-  """
-  The unique ID of the recipe.
-  """
-  id: ID!
-  """
-  The ingredients used in the recipe, including tofu.
-  """
-  ingredients: [FoodItem]
-  """
-  The name of the recipe.
-  """
-  name: String!
-  """
-  The main type of tofu used in this recipe.
-  """
-  tofuType: TofuType
-}
-
-"""
-Vegetable type used in tofu recipes.
-"""
-type Vegetable
-  @join__type(graph: SELFEXPLANATORYTOFU)
-  @join__type(graph: TOFU)
-{
-  """
-  Name of the vegetable.
-  """
-  name: String
-  """
-  Nutritional information of the vegetable.
-  """
-  nutrition: Nutrition
-}
-
-"""
-Spice type used in tofu recipes.
-"""
-type Spice
-  @join__type(graph: SELFEXPLANATORYTOFU)
-  @join__type(graph: TOFU)
-{
-  """
-  Description of the spice's flavor.
-  """
-  flavorDescription: String
-  """
-  Name of the spice.
-  """
-  name: String
-}
-
-type Query
-{
-  allTheTofus: [Tofu] @join__field(graph: TOFU)
-}
 
 """
 Defines different types of tofu.
@@ -200,12 +75,4 @@ input RecipeFilter
   @join__type(graph: SELFEXPLANATORYTOFU)
   @join__type(graph: TOFU)
 {
-  """
-  Minimum required protein content.
-  """
-  minProtein: Float
-  """
-  Maximum allowed calorie count.
-  """
-  maxCalories: Int
 }

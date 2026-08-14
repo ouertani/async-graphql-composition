@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/tag_directive_basic/test.md
+input_file: tests/composition/tag_directive_basic/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -26,54 +23,21 @@ directive @join__enumValue(graph: join__Graph!) on ENUM_VALUE
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar Texture
-  @tag(name: "appleTexture")
-  @tag(name: "orangeTexture")
 
 scalar join__FieldSet
 
-type Apple implements HasId
-  @tag(name: "appleType")
-  @join__type(graph: APPLE)
-  @join__implements(graph: APPLE, interface: "HasId")
-{
-  id: ID!
-  texture: Texture
-  variety: AppleVariety
-}
-
-type Orange implements HasId
-  @tag(name: "orangeType")
-  @join__type(graph: ORANGE)
-  @join__implements(graph: ORANGE, interface: "HasId")
-{
-  id: ID!
-  texture: Texture
-  variety: String
-}
-
-type Query
-  @tag(name: "appleQuery")
-  @tag(name: "orangeQuery")
-{
-  tags(filter: String @tag(name: "appleTagsFilter") @tag(name: "orangeTagsFilter")): [String] @tag(name: "appleField") @tag(name: "orangeField") @join__field(graph: APPLE) @join__field(graph: ORANGE)
-}
-
 interface HasId
-  @tag(name: "appleInterface")
-  @tag(name: "orangeInterface")
   @join__type(graph: APPLE)
   @join__type(graph: ORANGE)
 {
-  id: ID! @tag(name: "appleField") @tag(name: "orangeField")
 }
 
 enum AppleVariety
-  @tag(name: "appleEnum")
   @join__type(graph: APPLE)
 {
   FUJI @join__enumValue(graph: APPLE)
   GRANNY_SMITH @join__enumValue(graph: APPLE)
-  HONEYCRISP @tag(name: "appleEnumValue") @join__enumValue(graph: APPLE)
+  HONEYCRISP @join__enumValue(graph: APPLE)
 }
 
 enum join__Graph
@@ -83,10 +47,7 @@ enum join__Graph
 }
 
 input Filter
-  @tag(name: "appleInput")
-  @tag(name: "orangeInput")
   @join__type(graph: APPLE)
   @join__type(graph: ORANGE)
 {
-  value: String @tag(name: "appleInputField") @tag(name: "orangeInputField")
 }

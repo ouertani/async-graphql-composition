@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/policy_basic/test.md
+input_file: tests/composition/policy_basic/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -24,35 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type B
-  @join__type(graph: FST, key: "id")
-  @join__type(graph: SND, key: "id")
-{
-  foo: String @policy(policies: [["yolo"], ["wolo"], ["scope:1", "scope:2"]])
-  id: ID!
-}
-
-type A
-  @join__type(graph: FST, key: "id")
-  @join__type(graph: SND, key: "id")
-{
-  id: ID!
-  names: String! @policy(policies: [["read:others", "and:yetanother"], ["read:profiles", "read:profiles2", "read:others"]])
-}
-
-type User
-  @join__type(graph: FST, key: "id")
-{
-  id: ID!
-  name: String @deprecated(reason: "we have no name")
-}
-
-type Query
-{
-  oneA: A @join__field(graph: FST)
-  oneB: B @join__field(graph: FST)
-}
 
 enum join__Graph
 {

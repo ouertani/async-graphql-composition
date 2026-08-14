@@ -1,6 +1,18 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/enums/enum_strict_matching_error/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/enums/enum_strict_matching_error/test.md
 ---
+enum FavoriteToy {
+  PLUSHTOY
+  TOBOGGAN
+  SCOOTER
+  BAG
+  HAT
+  BALL
+}
 
+enum Mood {
+  HAPPY
+  SAD
+}

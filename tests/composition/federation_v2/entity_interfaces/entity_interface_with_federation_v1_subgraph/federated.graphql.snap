@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Mixing specs.
-input_file: crates/graphql-composition/tests/composition/federation_v2/entity_interfaces/entity_interface_with_federation_v1_subgraph/test.md
+input_file: tests/composition/federation_v2/entity_interfaces/entity_interface_with_federation_v1_subgraph/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -25,53 +22,30 @@ directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
 
-type Type46 implements Interface58 & Interface104 & Interface13
-  @join__type(graph: SERVICE1, key: "id")
-  @join__implements(graph: SERVICE1, interface: "Interface58")
-  @join__implements(graph: SERVICE1, interface: "Interface104")
-  @join__implements(graph: SERVICE1, interface: "Interface13")
-{
-  field18: Int! @join__field
-  field2712: String
-  field2713: Boolean
-  field2919: Boolean
-  field2920: [Int!]
-  fiftyEight: String!
-  id: ID!
-  twentySeven(arg6: String!): Int
-}
-
-type Query
-{
-  t46: Type46 @join__field(graph: SERVICE1)
-}
-
 interface Interface58
   @join__type(graph: SERVICE1)
   @join__type(graph: SERVICE5)
 {
-  fiftyEight: String!
 }
 
 interface Interface104
   @join__type(graph: SERVICE1)
 {
-  twentySeven(arg6: String!): Int
 }
 
+"""
+This is an anonymized description
+"""
 interface Interface13 implements Interface58 & Interface104
-  @join__type(graph: SERVICE1, key: "id")
+  @join__type(graph: SERVICE1)
+  @join__type(graph: SERVICE28)
+  @join__type(graph: SERVICE5)
+  @join__type(graph: SERVICE50)
+  @join__type(graph: SERVICE66)
   @join__implements(graph: SERVICE1, interface: "Interface58")
   @join__implements(graph: SERVICE5, interface: "Interface58")
   @join__implements(graph: SERVICE1, interface: "Interface104")
 {
-  field18: Int! @join__field(graph: SERVICE28) @join__field(graph: SERVICE50) @join__field(graph: SERVICE66, external: true)
-  field2713: Boolean
-  field2919: Boolean
-  field2920: [Int!]
-  fiftyEight: String! @join__field(graph: SERVICE1) @join__field(graph: SERVICE5)
-  id: ID! @join__field(graph: SERVICE1) @join__field(graph: SERVICE5)
-  twentySeven(arg6: String!): Int
 }
 
 enum join__Graph

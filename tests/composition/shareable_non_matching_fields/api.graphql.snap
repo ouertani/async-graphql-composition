@@ -1,6 +1,16 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/shareable_non_matching_fields/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/shareable_non_matching_fields/test.md
 ---
+enum WaterType {
+  FRESHWATER
+  BRACKISH
+  MARINE
+}
 
+enum Environment {
+  OPEN_POND
+  PHOTOBIOREACTOR
+  RACEWAY_POND
+}

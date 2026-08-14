@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/federation_v1/object_fields_clash/test.md
+input_file: tests/composition/federation_v1/object_fields_clash/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -24,20 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type Band
-  @join__type(graph: CRITICS)
-  @join__type(graph: LABEL)
-{
-  genre: String @join__field(graph: CRITICS)
-  name: String!
-  revenue: Int @join__field(graph: LABEL)
-}
-
-type Query
-{
-  todaysBand: Band! @join__field(graph: LABEL)
-}
 
 enum join__Graph
 {

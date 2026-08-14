@@ -1,6 +1,7 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/requires_with_invalid_inline_fragment/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/requires_with_invalid_inline_fragment/test.md
 ---
-
+interface MusicEntity {
+}

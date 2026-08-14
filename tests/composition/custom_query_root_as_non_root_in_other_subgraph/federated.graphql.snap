@@ -1,15 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/custom_query_root_as_non_root_in_other_subgraph/test.md
+input_file: tests/composition/custom_query_root_as_non_root_in_other_subgraph/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -24,69 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type WasteManagementQuery
-  @join__type(graph: WASTE_COLLECTION)
-{
-  ohno: Boolean
-}
-
-type RecyclingCenter
-  @join__type(graph: HAZARDOUS_WASTE)
-{
-  address: String
-  id: ID!
-  materialsAccepted: [String]
-  operatingHours: String
-}
-
-type HazardousWasteStats
-  @join__type(graph: HAZARDOUS_WASTE)
-{
-  categoryBreakdown: [HazardousCategoryBreakdown]
-  city: String
-  totalHazardousWaste: Float
-}
-
-type HazardousCategoryBreakdown
-  @join__type(graph: HAZARDOUS_WASTE)
-{
-  amount: Float
-  category: String
-}
-
-type CollectionPoint
-  @join__type(graph: WASTE_COLLECTION)
-{
-  address: String
-  enquiries: [WasteManagementQuery!]
-  id: ID!
-  openingHours: String
-  type: String
-}
-
-type WasteStats
-  @join__type(graph: WASTE_COLLECTION)
-{
-  city: String
-  totalWasteCollected: Float
-  wasteTypeBreakdown: [WasteTypeBreakdown]
-}
-
-type WasteTypeBreakdown
-  @join__type(graph: WASTE_COLLECTION)
-{
-  amount: Float
-  type: String
-}
-
-type Query
-{
-  hazardousWasteData(city: String!): HazardousWasteStats @join__field(graph: HAZARDOUS_WASTE)
-  recyclingCenters(city: String!): [RecyclingCenter] @join__field(graph: HAZARDOUS_WASTE)
-  wasteCollectionPoints(city: String!): [CollectionPoint] @join__field(graph: WASTE_COLLECTION)
-  wasteStatistics(city: String!): WasteStats @join__field(graph: WASTE_COLLECTION)
-}
 
 enum join__Graph
 {

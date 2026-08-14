@@ -1,25 +1,10 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: actual_api_sdl
-input_file: crates/graphql-composition/tests/composition/composite_schemas_internal_basic/test.md
+source: tests/composition_tests.rs
+expression: "Internal fields should not appear in the composite schema, but they should be represented in the composite execution schema.\n\nAlso, internal fields do not count toward field collisions"
+input_file: tests/composition/composite_schemas/basic/composite_schemas_internal_basic/test.md
 ---
 enum Size {
   SMALL
   MEDIUM
   LARGE
-}
-
-type Garlic {
-  cloveCount: Int
-  color: String
-  id: ID!
-  origin: String
-  size: Size
-  variety: String!
-}
-
-type Query {
-  allGarlics: [Garlic!]!
-  plant(id: ID!): Garlic
-  searchGarlicsByVariety(term: String!): [Garlic!]!
 }

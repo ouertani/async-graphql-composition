@@ -526,7 +526,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "FederatedGraph::from_sdl is pending async_graphql_parser migration"]
     fn escape_strings() {
         let empty = FederatedGraph::from_sdl(
             r###"
@@ -559,7 +558,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "FederatedGraph::from_sdl is pending async_graphql_parser migration"]
     fn multiline_strings() {
         let empty = FederatedGraph::from_sdl(
             r###"
@@ -598,7 +596,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "FederatedGraph::from_sdl is pending async_graphql_parser migration"]
     fn regression_empty_keys() {
         // Types that have a @join__type without a key argument should _not_ render with an empty string as a key.
         let schema = r##"

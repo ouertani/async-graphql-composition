@@ -7,7 +7,11 @@ fn subgraph_names_that_differ_only_by_case_are_not_allowed() {
         .unwrap();
 
     subgraphs
-        .ingest_str("type Query { fullName: String }", "Valid", Some("example.com"))
+        .ingest_str(
+            "type Query { fullName: String }",
+            "Valid",
+            Some("example.com"),
+        )
         .unwrap();
 
     let result = async_graphql_composition::compose(&mut subgraphs);

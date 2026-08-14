@@ -9,23 +9,8 @@ pub(super) fn extract_str(arg: &CVal) -> Option<&str> {
     }
 }
 
-pub(super) fn extract_bool(arg: &CVal) -> Option<bool> {
-    match arg {
-        CVal::Boolean(b) => Some(*b),
-        _ => None,
-    }
-}
-
 pub(super) fn extract_enum_name(arg: &CVal) -> Option<&str> {
     match arg {
-        CVal::Enum(e) => Some(e.as_ref()),
-        _ => None,
-    }
-}
-
-pub(super) fn extract_str_from_cval(arg: &CVal) -> Option<&str> {
-    match arg {
-        CVal::String(s) => Some(s.as_ref()),
         CVal::Enum(e) => Some(e.as_ref()),
         _ => None,
     }

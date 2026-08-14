@@ -1,6 +1,7 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/input_objects_nonshared_required_field/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/input_objects_nonshared_required_field/test.md
 ---
-
+input CyclistInput {
+}

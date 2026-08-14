@@ -1,18 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: The directives on schema definitions and extensions should be propagated by @composeDirective
-input_file: crates/graphql-composition/tests/composition/federation_v2/compose_directive/compose_directive_on_schema_definition/test.md
+input_file: tests/composition/federation_v2/compose_directive/compose_directive_on_schema_definition/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-  @recorded
-  @observation(test: "argument")
-  @sighted
-{
-  query: Query
-}
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -28,28 +22,6 @@ directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
 
-type BirdObservation
-  @join__type(graph: OBSERVATIONS)
-{
-  id: ID!
-  location: String!
-  species: String!
-  timestamp: String!
-}
-
-type BirdSighting
-  @join__type(graph: SIGHTINGS)
-{
-  id: ID!
-}
-
-type Query
-{
-  birdObservation(observationID: ID!): BirdObservation @join__field(graph: OBSERVATIONS)
-  birdObservations(filters: BirdObservationFilters): [BirdObservation] @join__field(graph: OBSERVATIONS)
-  sightings(sightingID: ID!): BirdSighting @join__field(graph: SIGHTINGS)
-}
-
 enum join__Graph
 {
   OBSERVATIONS @join__graph(name: "observations", url: "http://example.com/observations")
@@ -59,5 +31,4 @@ enum join__Graph
 input BirdObservationFilters
   @join__type(graph: OBSERVATIONS)
 {
-  id: ID
 }

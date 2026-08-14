@@ -1,17 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/list_size/test.md
+input_file: tests/composition/list_size/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
-
-directive @listSize(assumedSize: Int, slicingArguments: [String!], sizedFields: [String!], requireOneSlicingArgument: Boolean = true) on FIELD_DEFINITION
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -26,19 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type BarCollection
-  @join__type(graph: A)
-{
-  items: [Int]
-}
-
-type Query
-{
-  bar(slice: Int!): BarCollection  @listSize(slicingArguments: ["slice"], sizedFields: ["items"], requireOneSlicingArgument: false) @join__field(graph: A)
-  baz(slice: Int!): [String]  @listSize(slicingArguments: ["slice"]) @join__field(graph: A)
-  foo: [String!]  @listSize(assumedSize: 10) @join__field(graph: A)
-}
 
 enum join__Graph
 {

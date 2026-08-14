@@ -1,17 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: "https://graphql.github.io/composite-schemas-spec/draft/#sec-Lookup-Returns-Non-Nullable-Type"
-input_file: crates/graphql-composition/tests/composition/composite_schemas/source_schema_validations/lookup_returns_non_nullable_type/test.md
+input_file: tests/composition/composite_schemas/source_schema_validations/lookup_returns_non_nullable_type/test.md
 ---
-schema
+extend schema
   @link(url: "https://specs.apollo.dev/link/v1.0")
   @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
   @link(url: "https://specs.apollo.dev/inaccessible/v0.2", for: SECURITY)
-{
-  query: Query
-}
-
-directive @composite__lookup on FIELD_DEFINITION
 
 directive @join__unionMember(graph: join__Graph!, member: String!) on UNION
 
@@ -26,11 +21,6 @@ directive @join__type(graph: join__Graph, key: join__FieldSet, extension: Boolea
 directive @join__owner(graph: join__Graph!) on OBJECT
 
 scalar join__FieldSet
-
-type Query
-{
-  requiredLookup: String! @composite__lookup(graph: REQUIRED_LOOKUP) @join__field(graph: REQUIRED_LOOKUP)
-}
 
 enum join__Graph
 {

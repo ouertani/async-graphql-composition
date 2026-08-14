@@ -1,29 +1,6 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: actual_api_sdl
-input_file: crates/graphql-composition/tests/composition/entity_interface_basic/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/federation_v2/entity_interfaces/entity_interface_basic/test.md
 ---
-type Squirrel {
-  favouriteFood: String
-}
 
-type Cheetah {
-  favouriteFood: String
-  species: String!
-  topSpeed: Int!
-  weightGrams: Int
-}
-
-type Mammoth {
-  tuskLength: Int
-}
-
-type Query {
-  getMammoth: Mammoth
-}
-
-interface Animal {
-  favouriteFood: String
-  species: String
-  weightGrams: Int
-}

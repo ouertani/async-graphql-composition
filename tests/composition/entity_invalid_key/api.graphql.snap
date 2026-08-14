@@ -1,6 +1,12 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
+source: tests/composition_tests.rs
 expression: The key on Policy references a field that does not exist.
-input_file: crates/graphql-composition/tests/composition/entity_invalid_key/test.md
+input_file: tests/composition/entity_invalid_key/test.md
 ---
-
+enum PolicyType {
+  AUTO
+  HOME
+  LIFE
+  HEALTH
+  TRAVEL
+}

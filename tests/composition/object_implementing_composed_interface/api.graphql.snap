@@ -1,6 +1,10 @@
 ---
-source: crates/graphql-composition/tests/composition_tests.rs
-expression: Federated SDL
-input_file: crates/graphql-composition/tests/composition/object_implementing_composed_interface/test.md
+source: tests/composition_tests.rs
+expression: API SDL
+input_file: tests/composition/object_implementing_composed_interface/test.md
 ---
+interface Edible {
+}
 
+interface Perishable {
+}
