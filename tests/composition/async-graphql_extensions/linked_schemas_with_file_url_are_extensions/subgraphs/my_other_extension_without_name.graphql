@@ -1,0 +1,10 @@
+extend schema
+  # This extension import does not have a namespace (`as:`). Composition should use the last path component as a namespace.
+  @link(url: "file:///async-graphql-extensions/sparkles", import: ["@sparkles"])
+  # This extension import does not have a namespace (`as:`). Composition should use the last path component as a namespace, except it's "build", so it automatically tries the previous component as a more meaningful name.
+  @link(url: "file:///async-graphql-extensions/bubbles/build", import: ["@blub"])
+  @link(url: "https://specs.async-graphql.com/async-graphql", import: ["InputvalueSet"])
+
+type Query {
+  amazing: Boolean! @sparkles @blub
+}

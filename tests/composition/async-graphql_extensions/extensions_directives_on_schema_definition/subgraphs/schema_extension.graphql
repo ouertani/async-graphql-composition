@@ -1,0 +1,11 @@
+directive @unrelated on SCHEMA
+
+schema @link(url: "https://async-graphql.com/extensions/rest") {
+  query: Query
+}
+
+extend schema @rest__assured @unrelated
+
+type Query {
+  hi: String
+}

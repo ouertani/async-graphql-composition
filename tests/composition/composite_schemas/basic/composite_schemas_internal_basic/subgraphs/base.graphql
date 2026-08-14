@@ -1,5 +1,5 @@
 extend schema
-  @link(url: "https://specs.grafbase.com/composite-schemas/v1", import: ["@internal", "@lookup", "@key", "@is"])
+  @link(url: "https://specs.async-graphql.com/composite-schemas/v1", import: ["@internal", "@lookup", "@key", "@is"])
 
 type Garlic @key(fields: "id") {
   id: ID!

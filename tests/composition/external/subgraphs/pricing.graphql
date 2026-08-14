@@ -1,4 +1,4 @@
-extend schema @link(url: "https://specs.grafbase.com/composite-schemas/v1", import: ["@key", "@require"])
+extend schema @link(url: "https://specs.async-graphql.com/composite-schemas/v1", import: ["@key", "@require"])
 
 type Product @key(fields: "id") {
   id: ID!

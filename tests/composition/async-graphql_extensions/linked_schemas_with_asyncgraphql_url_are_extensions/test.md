@@ -1,0 +1,1 @@
+Test that @link directives with async-graphql extension URLs (https://extensions.async-graphql.com and https://async-graphql.com/extensions) are automatically treated as extensions without needing an extensions.toml file.

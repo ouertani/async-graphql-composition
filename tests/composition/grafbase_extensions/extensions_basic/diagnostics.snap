@@ -1,9 +1,0 @@
----
-source: tests/composition_tests.rs
-expression: "A test with three extensions, used in different subgraphs with different imports. We expect to see the `extension__Link` enum and `extension__directive` instances in the right places.\n\nAlso note we have a facebook linked schema, that should not appear in the federated graph."
-input_file: tests/composition/grafbase_extensions/extensions_basic/test.md
----
-- ⚠️ [appointments]: Unknown directive `@message` at `AppointmentStatus`
-- ⚠️ [doctors]: Unknown directive `@databaseEnum` at `DoctorType`
-- ⚠️ [doctors]: Unknown directive `@databaseEnumValue` at `DoctorType`
-- ⚠️ [doctors]: Unknown directive `@databaseEnumValue` at `DoctorType`
