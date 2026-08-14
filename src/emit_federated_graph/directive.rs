@@ -574,7 +574,7 @@ pub(super) fn emit_composite_spec_directive_definitions(ctx: &mut Context<'_>) {
     if ctx.used_directives.contains(UsedDirectives::COMPOSITE_IS) {
         // directive @is(field: FieldSelectionMap!) on ARGUMENT_DEFINITION | FIELD_DEFINITION
         //
-        // field is specific to Grafbase for computed fields.
+        // field is specific to async-graphql for computed fields.
         // See https://github.com/graphql/composite-schemas-spec/blob/main/spec/Section%202%20--%20Source%20Schema.md#is
 
         let directive_definition_id =

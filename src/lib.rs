@@ -6,8 +6,8 @@ pub mod diagnostics;
 mod compose;
 mod composition_ir;
 mod emit_federated_graph;
+mod extensions;
 mod federated_graph;
-mod grafbase_extensions;
 mod ingest_subgraph;
 mod result;
 mod subgraphs;
@@ -16,8 +16,8 @@ mod wrapping;
 
 pub use self::{
     diagnostics::Diagnostics,
+    extensions::LoadedExtension,
     federated_graph::{DomainError, FederatedGraph, render_api_sdl, render_federated_sdl},
-    grafbase_extensions::LoadedExtension,
     result::CompositionResult,
     subgraphs::{IngestError, Subgraphs},
 };
@@ -88,7 +88,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn grafbase_schema_can_be_composed() {
+    fn async_graphql_schema_can_be_composed() {
         use std::{fs, path::Path};
         let schema_path =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cli/src/api/graphql/api.graphql");
@@ -100,7 +100,7 @@ mod tests {
 
         let mut subgraphs = Subgraphs::default();
         subgraphs
-            .ingest_str(&schema, "grafbase-api", Some("https://api.grafbase.com"))
+            .ingest_str(&schema, "async-graphql-api", Some("https://api.async-graphql.com"))
             .unwrap();
         let result = compose(&mut subgraphs);
         assert!(result.diagnostics().is_empty());

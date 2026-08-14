@@ -14,7 +14,7 @@ pub const EXTENSION_DIRECTIVE_DIRECTIVE: &str = "extension__directive";
 ///   "Which subgraph the directive comes from"
 ///   graph: join__Graph!
 ///   "Which extension the directive is imported from"
-///   extension: grafbase__Extension!
+///   extension: extension__Extension!
 ///   "The name of the directive. Composition has removed the import prefix if there was one in the original subgraph schema."
 ///   name: String!
 ///   arguments: DirectiveArguments

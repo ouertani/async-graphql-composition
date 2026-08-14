@@ -297,7 +297,7 @@ impl<'a> Context<'a> {
         self.ir.subscription_type = Some(id);
     }
 
-    /// Is this linked schema from a Grafbase extension?
+    /// Is this linked schema from an async-graphql extension?
     pub(crate) fn get_extension_for_linked_schema(
         &self,
         linked_schema_id: subgraphs::LinkedSchemaId,

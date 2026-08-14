@@ -1,4 +1,4 @@
-/// A Grafbase extension registered for composition.
+/// An async-graphql extension registered for composition.
 #[derive(Debug)]
 #[doc(hidden)]
 pub struct LoadedExtension {
