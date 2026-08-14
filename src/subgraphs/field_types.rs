@@ -90,14 +90,3 @@ impl FieldType {
         self.wrapping.is_non_null()
     }
 }
-
-impl Subgraphs {
-    /// Stubbed: intern_field_type needs async_graphql_parser AST type
-    pub(crate) fn intern_field_type(&mut self, _field_type_str: &str) -> FieldType {
-        let wrapping = Wrapping::default();
-        FieldType {
-            definition_name_id: self.strings.intern(_field_type_str),
-            wrapping,
-        }
-    }
-}

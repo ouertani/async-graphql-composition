@@ -93,18 +93,6 @@ pub(crate) enum FederationSpec {
 }
 
 impl FederationSpec {
-    pub(crate) fn from_url(url: &str) -> Option<Self> {
-        if url.contains("dev/federation/v2") {
-            return Some(Self::ApolloV2);
-        }
-
-        if url == "https://specs.grafbase.com/composite-schemas/v1" {
-            return Some(Self::CompositeSchemas);
-        }
-
-        None
-    }
-
     /// Returns `true` if the federation spec is [`ApolloV1`].
     ///
     /// [`ApolloV1`]: FederationSpec::ApolloV1

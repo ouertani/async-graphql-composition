@@ -10,7 +10,6 @@ mod federated_graph;
 mod grafbase_extensions;
 mod ingest_subgraph;
 mod result;
-mod serde;
 mod subgraphs;
 mod validate;
 mod wrapping;

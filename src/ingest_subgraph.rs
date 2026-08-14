@@ -18,7 +18,6 @@ use crate::{
     subgraphs::{self, DefinitionId, DefinitionKind, DirectiveSiteId, SubgraphId},
 };
 use async_graphql_parser::types as ast;
-use async_graphql_value::ConstValue;
 
 /// _Service is a special type exposed by subgraphs. It should not be composed.
 const SERVICE_TYPE_NAME: &str = "_Service";
@@ -301,35 +300,5 @@ fn ingest_definition_bodies(ctx: &mut Context<'_>) {
             }
             _ => (),
         }
-    }
-}
-
-pub(super) fn ast_value_to_subgraph_value(
-    value: ConstValue,
-    subgraphs: &mut Subgraphs,
-) -> subgraphs::Value {
-    match &value {
-        ConstValue::Null => subgraphs::Value::Null,
-        ConstValue::Number(n) if n.is_i64() => subgraphs::Value::Int(n.as_i64().unwrap()),
-        ConstValue::Number(n) if n.is_f64() => subgraphs::Value::Float(n.as_f64().unwrap()),
-        ConstValue::String(s) => subgraphs::Value::String(subgraphs.strings.intern(s.as_str())),
-        ConstValue::Boolean(b) => subgraphs::Value::Boolean(*b),
-        ConstValue::Enum(e) => subgraphs::Value::Enum(subgraphs.strings.intern(e.as_str())),
-        ConstValue::List(l) => subgraphs::Value::List(
-            l.iter()
-                .map(|v| ast_value_to_subgraph_value(v.clone(), subgraphs))
-                .collect(),
-        ),
-        ConstValue::Object(o) => subgraphs::Value::Object(
-            o.iter()
-                .map(|(name, val)| {
-                    (
-                        subgraphs.strings.intern(name.as_str()),
-                        ast_value_to_subgraph_value(val.clone(), subgraphs),
-                    )
-                })
-                .collect(),
-        ),
-        _ => subgraphs::Value::Null,
     }
 }

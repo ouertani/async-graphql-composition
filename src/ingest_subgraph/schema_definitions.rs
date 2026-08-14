@@ -1,5 +1,3 @@
-mod link;
-
 use super::*;
 use crate::ingest_subgraph::fields::ingest_extra_directive_arguments;
 
@@ -27,12 +25,6 @@ pub(super) fn ingest_schema_definitions(ctx: &mut Context<'_>) {
         matcher.subscription = matcher
             .subscription
             .or(schema_definition.subscription.as_ref().map(|s| &*s.node));
-
-        for directive in &schema_definition.directives {
-            if &*directive.node.name.node == "link" {
-                link::ingest_link_directive(directive, ctx.subgraph_id, ctx.subgraphs);
-            }
-        }
     }
 
     ctx.root_type_matcher = matcher;

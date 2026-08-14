@@ -207,18 +207,6 @@ impl<'a> State<'a> {
         }
     }
 
-    fn get_definition_name(&self, definition: Definition) -> &str {
-        let name = match definition {
-            Definition::Object(object_id) => self.graph.at(object_id).name,
-            Definition::Interface(interface_id) => self.graph.at(interface_id).name,
-            Definition::Scalar(scalar_id) => self.graph[scalar_id].name,
-            Definition::Enum(enum_id) => self.graph[enum_id].name,
-            Definition::Union(union_id) => self.graph[union_id].name,
-            Definition::InputObject(input_object_id) => self.graph[input_object_id].name,
-        };
-        &self.strings[usize::from(name)]
-    }
-
     fn parse_selection_set(&mut self, keys_str: &str) -> Result<Vec<Selection>, DomainError> {
         let selections_str = &keys_str[1..keys_str.len() - 1];
         let selections_str = selections_str.trim();

@@ -71,14 +71,6 @@ impl Subgraphs {
             })
     }
 
-    pub(crate) fn push_field(&mut self, record: FieldTuple) {
-        self.fields.fields.push(record);
-    }
-
-    pub(crate) fn insert_field_argument(&mut self, record: ArgumentRecord) {
-        self.fields.arguments.push(record);
-    }
-
     pub(crate) fn iter_output_field_arguments(
         &self,
     ) -> impl ExactSizeIterator<Item = View<'_, ArgumentId, ArgumentRecord>> {

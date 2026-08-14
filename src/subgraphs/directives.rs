@@ -1,8 +1,7 @@
 mod directive_definition;
-mod link;
 mod record;
 
-pub(crate) use self::{directive_definition::*, link::*, record::*};
+pub(crate) use self::{directive_definition::*, record::*};
 
 use super::*;
 use crate::federated_graph::ListSizeDirective;
@@ -82,48 +81,10 @@ impl Subgraphs {
             .insert((subgraph_id, directive_name));
     }
 
-    pub(crate) fn insert_deprecated(&mut self, id: DirectiveSiteId, reason: Option<&str>) {
-        let reason = reason.map(|reason| self.strings.intern(reason));
-        self.directives.deprecated.insert(id, Deprecated { reason });
-    }
-
-    pub(crate) fn insert_provides(
-        &mut self,
-        id: DirectiveSiteId,
-        fields: &str,
-    ) -> Result<(), String> {
-        let fields = self.selection_set_from_str(fields, "provides", "fields")?;
-        self.directives.provides.insert(id, fields);
-        Ok(())
-    }
-
-    pub(crate) fn insert_requires(
-        &mut self,
-        id: DirectiveSiteId,
-        fields: &str,
-    ) -> Result<(), String> {
-        let fields = self.selection_set_from_str(fields, "requires", "fields")?;
-        self.directives.requires.insert(id, fields);
-        Ok(())
-    }
-
-    pub(crate) fn insert_policy(&mut self, id: DirectiveSiteId, policies: Vec<StringId>) {
-        self.directives.policies.insert((id, policies));
-    }
-
     pub(crate) fn is_composed_directive(&self, subgraph_id: SubgraphId, name_id: StringId) -> bool {
         self.directives
             .composed_directives
             .contains(&(subgraph_id, name_id))
-    }
-
-    pub(crate) fn append_required_scopes(&mut self, id: DirectiveSiteId, scopes: Vec<StringId>) {
-        self.directives.requires_scopes.insert((id, scopes));
-    }
-
-    pub(crate) fn insert_tag(&mut self, id: DirectiveSiteId, tag: &str) {
-        let tag = self.strings.intern(tag);
-        self.directives.tags.insert((id, tag));
     }
 
     pub(crate) fn push_extra_directive_on_schema_definition(
@@ -142,16 +103,6 @@ impl Subgraphs {
         self.directives.extra_directives_on_schema_definition.iter()
     }
 
-    pub(crate) fn push_directive_definition(
-        &mut self,
-        definition: DirectiveDefinition,
-    ) -> DirectiveDefinitionId {
-        self.directives
-            .directive_definitions
-            .push_return_idx(definition)
-            .into()
-    }
-
     /// Push a directive that can go straight to composition IR.
     pub(crate) fn push_ir_directive(
         &mut self,
@@ -161,14 +112,6 @@ impl Subgraphs {
         self.directives
             .ir_directives
             .push((directive_site_id, directive));
-    }
-
-    pub(crate) fn push_directive(&mut self, directive: ExtraDirectiveRecord) {
-        if let Some(last) = self.directives.extra_directives.last() {
-            assert!(directive.directive_site_id >= last.directive_site_id);
-        }
-
-        self.directives.extra_directives.push(directive);
     }
 
     pub(crate) fn new_directive_site(&mut self) -> DirectiveSiteId {
@@ -199,14 +142,6 @@ impl Subgraphs {
 
     pub(crate) fn set_shareable(&mut self, id: DirectiveSiteId) {
         self.directives.shareable.insert(id);
-    }
-
-    pub(crate) fn set_cost(&mut self, id: DirectiveSiteId, cost: i32) {
-        self.directives.costs.insert(id, cost);
-    }
-
-    pub(crate) fn set_list_size(&mut self, id: DirectiveSiteId, directive: ListSizeDirective) {
-        self.directives.list_sizes.insert(id, directive);
     }
 }
 

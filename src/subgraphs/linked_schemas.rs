@@ -18,9 +18,6 @@ pub(crate) struct LinkedSchemaRecord {
     pub(crate) linked_schema_type: LinkedSchemaType,
     /// The url of the schema.
     pub(crate) url: StringId,
-    pub(crate) name_from_url: Option<StringId>,
-    /// The namespace this schema is linked as.
-    pub(crate) r#as: Option<StringId>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -29,24 +26,10 @@ pub(crate) enum LinkedSchemaType {
     Other,
 }
 
-impl LinkedSchemaRecord {
-    /// The prefix for the qualified imports from this schema. This can be None, when the url is not a url, or it doesn't have a path segment representing the name, and no `as:` argument is provided. The definitions linked from that `@link()` are then not addressable.
-    pub(crate) fn namespace(&self) -> Option<StringId> {
-        self.r#as.or(self.name_from_url)
-    }
-}
-
 /// A definition from a schema imported with `@link`.
 pub(crate) struct LinkedDefinitionRecord {
     pub(crate) linked_schema_id: LinkedSchemaId,
     pub(crate) original_name: StringId,
-    pub(crate) imported_as: Option<StringId>,
-}
-
-impl LinkedDefinitionRecord {
-    pub(crate) fn final_name(&self) -> StringId {
-        self.imported_as.unwrap_or(self.original_name)
-    }
 }
 
 pub(crate) type LinkedSchema<'a> = View<'a, LinkedSchemaId, LinkedSchemaRecord>;
@@ -83,52 +66,5 @@ impl Subgraphs {
             .imported_definitions_by_name
             .get(&(subgraph_id, name))
             .copied()
-    }
-
-    pub(crate) fn push_linked_definition(
-        &mut self,
-        subgraph_id: SubgraphId,
-        linked_definition: LinkedDefinitionRecord,
-    ) -> LinkedDefinitionId {
-        let id = LinkedDefinitionId::from(self.linked_schemas.definitions.len());
-
-        self.linked_schemas
-            .imported_definitions_by_name
-            .insert((subgraph_id, linked_definition.final_name()), id);
-
-        self.linked_schemas.definitions.push(linked_definition);
-
-        id
-    }
-
-    pub(crate) fn push_linked_schema(
-        &mut self,
-        linked_schema: LinkedSchemaRecord,
-    ) -> LinkedSchemaId {
-        let id = LinkedSchemaId::from(self.linked_schemas.schemas.len());
-
-        if let Some(namespace) = linked_schema.namespace() {
-            let previous = self
-                .linked_schemas
-                .namespaces
-                .insert((linked_schema.subgraph_id, namespace), id);
-
-            if previous.is_some() {
-                self.ingestion_diagnostics.push_warning(format!(
-                    "Linked schema namespace collision for subgraph {}: the \"{}\" namespace is defined at least twice",
-                    self[self[linked_schema.subgraph_id].name], self[namespace],
-                ));
-            }
-        }
-
-        let url = self.strings.resolve(linked_schema.url);
-        if let Some(federation_spec) = FederationSpec::from_url(url) {
-            let existing = &mut self[linked_schema.subgraph_id].federation_spec;
-            *existing = (*existing).max(federation_spec);
-        }
-
-        self.linked_schemas.schemas.push(linked_schema);
-
-        id
     }
 }

@@ -19,9 +19,6 @@ pub(crate) struct FieldSelection {
     pub(crate) has_directives: bool,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub(crate) struct SelectionSetId(pub usize);
-
 #[derive(Default)]
 pub(crate) struct Keys {
     pub(super) keys: Vec<Key>,
@@ -34,36 +31,6 @@ impl Subgraphs {
             id: KeyId::from(idx),
             record: key,
         })
-    }
-
-    pub(crate) fn selection_set_from_str(
-        &mut self,
-        fields: &str,
-        _directive_name: &str,
-        _argument_name: &str,
-    ) -> Result<Vec<Selection>, String> {
-        // Stubbed during migration to async_graphql_parser
-        let _ = fields;
-        Ok(Vec::new())
-    }
-
-    pub(crate) fn push_key(
-        &mut self,
-        object_id: DefinitionId,
-        selection_set_str: &str,
-        resolvable: bool,
-    ) -> Result<(), String> {
-        // Stubbed during migration: cannot parse selection sets without the full AST <-> JSON mapper
-        let _ = selection_set_str;
-        let _ = resolvable;
-
-        let key = Key {
-            definition_id: object_id,
-            selection_set: vec![],
-            resolvable,
-        };
-        self.keys.keys.push(key);
-        Ok(())
     }
 
     pub(crate) fn with_nested_key_fields<F>(&mut self, handler: F)

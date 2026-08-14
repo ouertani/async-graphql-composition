@@ -18,8 +18,4 @@ impl Subgraphs {
                 record,
             })
     }
-
-    pub(crate) fn push_extension(&mut self, extension: ExtensionRecord) {
-        self.extensions.push(extension);
-    }
 }

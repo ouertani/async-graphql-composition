@@ -630,7 +630,7 @@ pub(super) fn emit_composed_directives_on_schema_definition(ctx: &mut Context<'_
                 subgraphs::DirectiveProvenance::Linked {
                     is_composed_directive: true,
                     ..
-                } | subgraphs::DirectiveProvenance::ComposedDirective
+                }
             )
         })
         .map(|(_, directive)| {

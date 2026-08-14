@@ -1,19 +1,12 @@
-mod complexity_control;
-mod deprecated;
 mod extension;
 mod federation;
-mod is;
 mod link;
 mod list_size;
 mod r#override;
-mod require;
 
 use crate::federated_graph::{StringId, SubgraphId, Value};
 
-pub(crate) use self::{
-    complexity_control::ListSizeDirective, extension::*, federation::*, link::*, list_size::*,
-    r#override::*,
-};
+pub(crate) use self::{extension::*, federation::*, link::*, list_size::*, r#override::*};
 
 #[derive(PartialEq, PartialOrd, Clone, Debug)]
 pub(crate) enum Directive {
